@@ -1,0 +1,16 @@
+[project]
+name = "mathmind"
+version = "0.1.0"
+description = "From-scratch optimized tiny math reasoning transformer with Abacus Embeddings, Muon, AST Process Verifier, and Dr. GRPO/CISPO/GSPO RLVR"
+requires-python = ">=3.11"
+dependencies = [
+    "torch>=2.5",
+    "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

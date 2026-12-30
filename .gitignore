@@ -1,0 +1,36 @@
+# Python & virtualenvs
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# External downloaded benchmark models
+bench_models/
+
+# Large checkpoints, ONNX binaries, raw logs & error dumps (hosted on Hugging Face Hub)
+runs/*.pt
+runs/*.log
+runs/errors_*.json
+runs/onnx/
+runs/nano100m_smoke/
+
+# Keep only clean release benchmark JSONs in git
+!runs/bench_fair_standard.json
+!runs/bench_fair_math_iq.json
+!runs/math_iq_soup_v5.json
+!runs/compare_v5_soup_sc8.json
+!runs/iq_soup_v5_bok8_sc_2048.json
+!runs/iq_v5_rl_step_search.json
+!runs/bench_compare_all.json
+
+# Unrelated scratch experiments
+nano100m/
+PLAN_*.md
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,23 @@
+{
+  "name": "MathMind-8M-v1 (soup_v5)",
+  "params": 8057088,
+  "splits": {
+    "carry_domino": 0.6666666666666666,
+    "deep_nesting": 0.7,
+    "zero_quotient_div": 0.1,
+    "precedence_chains": 0.9666666666666667,
+    "cancellation_invariants": 0.6,
+    "equiv_consistency": 0.8933333333333333
+  },
+  "format_ok": {
+    "carry_domino": 1.0,
+    "deep_nesting": 1.0,
+    "zero_quotient_div": 1.0,
+    "precedence_chains": 1.0,
+    "cancellation_invariants": 1.0,
+    "equiv_consistency": 1.0
+  },
+  "equiv_invariance_3of3": 0.76,
+  "equiv_self_consistent_3of3": 0.76,
+  "mean_acc": 0.6544444444444445
+}

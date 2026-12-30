@@ -1,0 +1,90 @@
+{
+  "ckpt": "runs/soup_v5.pt",
+  "best_of_k": 8,
+  "self_consistency": true,
+  "n_per_split": 50,
+  "seed": 2026,
+  "mean_ans": 0.4685714285714286,
+  "mean_em": 0.26571428571428574,
+  "splits": {
+    "digits_6_8": {
+      "n": 50.0,
+      "format_ok": 1.0,
+      "answer_acc": 0.62,
+      "pure_sc_ans": 0.0,
+      "pass_at_k_ans": 0.62,
+      "all_steps_valid": 0.52,
+      "exact_match": 0.52,
+      "step_valid": 0.7654784240150094,
+      "step_ratio": 0.9237435008665511
+    },
+    "ops_10_14": {
+      "n": 50.0,
+      "format_ok": 0.98,
+      "answer_acc": 0.54,
+      "pure_sc_ans": 0.0,
+      "pass_at_k_ans": 0.6,
+      "all_steps_valid": 0.26,
+      "exact_match": 0.26,
+      "step_valid": 0.8752039151712887,
+      "step_ratio": 0.9034635224760501
+    },
+    "stress_all_neg": {
+      "n": 50.0,
+      "format_ok": 1.0,
+      "answer_acc": 0.86,
+      "pure_sc_ans": 0.0,
+      "pass_at_k_ans": 0.88,
+      "all_steps_valid": 0.48,
+      "exact_match": 0.48,
+      "step_valid": 0.920265780730897,
+      "step_ratio": 0.9890470974808324
+    },
+    "hard_div_only": {
+      "n": 50.0,
+      "format_ok": 1.0,
+      "answer_acc": 0.74,
+      "pure_sc_ans": 0.0,
+      "pass_at_k_ans": 0.8,
+      "all_steps_valid": 0.42,
+      "exact_match": 0.42,
+      "step_valid": 0.6654676258992805,
+      "step_ratio": 1.0072463768115942
+    },
+    "extreme_mix": {
+      "n": 50.0,
+      "format_ok": 0.8,
+      "answer_acc": 0.28,
+      "pure_sc_ans": 0.0,
+      "pass_at_k_ans": 0.34,
+      "all_steps_valid": 0.12,
+      "exact_match": 0.12,
+      "step_valid": 0.7988871224165341,
+      "step_ratio": 0.647119341563786
+    },
+    "digits_9_10": {
+      "n": 50.0,
+      "format_ok": 1.0,
+      "answer_acc": 0.06,
+      "pure_sc_ans": 0.0,
+      "pass_at_k_ans": 0.08,
+      "all_steps_valid": 0.02,
+      "exact_match": 0.02,
+      "step_valid": 0.5336225596529284,
+      "step_ratio": 0.8232142857142857
+    },
+    "ops_15_20": {
+      "n": 50.0,
+      "format_ok": 0.82,
+      "answer_acc": 0.18,
+      "pure_sc_ans": 0.0,
+      "pass_at_k_ans": 0.18,
+      "all_steps_valid": 0.04,
+      "exact_match": 0.04,
+      "step_valid": 0.6318114874815906,
+      "step_ratio": 0.6281221091581869
+    }
+  },
+  "mean_pure_sc_ans": 0.0,
+  "mean_pass_at_k_ans": 0.5
+}

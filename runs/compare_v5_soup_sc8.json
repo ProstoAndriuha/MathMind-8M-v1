@@ -1,0 +1,57 @@
+{
+  "id": {
+    "n": 40.0,
+    "format_ok": 1.0,
+    "answer_acc": 1.0,
+    "pure_sc_ans": 1.0,
+    "pass_at_k_ans": 1.0,
+    "all_steps_valid": 1.0,
+    "exact_match": 1.0,
+    "step_valid": 1.0,
+    "step_ratio": 1.0
+  },
+  "ood_digits": {
+    "n": 40.0,
+    "format_ok": 1.0,
+    "answer_acc": 0.925,
+    "pure_sc_ans": 0.9,
+    "pass_at_k_ans": 0.925,
+    "all_steps_valid": 0.75,
+    "exact_match": 0.75,
+    "step_valid": 0.9200968523002422,
+    "step_ratio": 0.9975845410628019
+  },
+  "ood_ops": {
+    "n": 40.0,
+    "format_ok": 1.0,
+    "answer_acc": 0.975,
+    "pure_sc_ans": 0.95,
+    "pass_at_k_ans": 0.975,
+    "all_steps_valid": 0.7,
+    "exact_match": 0.7,
+    "step_valid": 0.9572446555819477,
+    "step_ratio": 1.0120192307692308
+  },
+  "ood_both": {
+    "n": 40.0,
+    "format_ok": 1.0,
+    "answer_acc": 0.825,
+    "pure_sc_ans": 0.825,
+    "pass_at_k_ans": 0.875,
+    "all_steps_valid": 0.625,
+    "exact_match": 0.625,
+    "step_valid": 0.9290989660265879,
+    "step_ratio": 1.0
+  },
+  "ood_long": {
+    "n": 40.0,
+    "format_ok": 1.0,
+    "answer_acc": 0.9,
+    "pure_sc_ans": 0.9,
+    "pass_at_k_ans": 0.9,
+    "all_steps_valid": 0.625,
+    "exact_match": 0.625,
+    "step_valid": 0.9506531204644412,
+    "step_ratio": 1.011747430249633
+  }
+}

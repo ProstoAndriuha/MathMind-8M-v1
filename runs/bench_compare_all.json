@@ -1,0 +1,257 @@
+[
+  {
+    "name": "MathMind-v1 (6.5M)",
+    "kind": "mathmind",
+    "params": 6450176,
+    "disk_mb": 24.6,
+    "vram_mb": 143.0,
+    "ms_per_prob": 6.8,
+    "tok_per_s": 0.0,
+    "splits": {
+      "id": 0.825,
+      "ood_digits": 0.05,
+      "ood_ops": 0.025,
+      "ood_both": 0.0,
+      "ood_long": 0.025
+    },
+    "mean_acc": 0.185,
+    "exact_match": {
+      "id": 0.825,
+      "ood_digits": 0.0,
+      "ood_ops": 0.0,
+      "ood_both": 0.0,
+      "ood_long": 0.0
+    }
+  },
+  {
+    "name": "MathMind-v2-SFT (8M)",
+    "kind": "mathmind",
+    "params": 8057088,
+    "disk_mb": 30.8,
+    "vram_mb": 410.0,
+    "ms_per_prob": 14.5,
+    "tok_per_s": 0.0,
+    "splits": {
+      "id": 0.85,
+      "ood_digits": 0.425,
+      "ood_ops": 0.625,
+      "ood_both": 0.475,
+      "ood_long": 0.525
+    },
+    "mean_acc": 0.58,
+    "exact_match": {
+      "id": 0.85,
+      "ood_digits": 0.425,
+      "ood_ops": 0.55,
+      "ood_both": 0.35,
+      "ood_long": 0.5
+    }
+  },
+  {
+    "name": "MathMind-v2-RL (8M)",
+    "kind": "mathmind",
+    "params": 8057088,
+    "disk_mb": 30.8,
+    "vram_mb": 408.0,
+    "ms_per_prob": 14.6,
+    "tok_per_s": 0.0,
+    "splits": {
+      "id": 0.85,
+      "ood_digits": 0.7,
+      "ood_ops": 0.6,
+      "ood_both": 0.775,
+      "ood_long": 0.45
+    },
+    "mean_acc": 0.675,
+    "exact_match": {
+      "id": 0.85,
+      "ood_digits": 0.7,
+      "ood_ops": 0.525,
+      "ood_both": 0.725,
+      "ood_long": 0.4
+    }
+  },
+  {
+    "name": "Ant-10M",
+    "kind": "hf",
+    "params": 9902336,
+    "disk_mb": 154.2,
+    "vram_mb": 36.0,
+    "ms_per_prob": 16.4,
+    "tok_per_s": 1945.0,
+    "splits": {
+      "id": 0.0,
+      "ood_digits": 0.0,
+      "ood_ops": 0.0,
+      "ood_both": 0.0,
+      "ood_long": 0.0
+    },
+    "mean_acc": 0.0
+  },
+  {
+    "name": "SmolLM2-135M",
+    "kind": "hf",
+    "params": 134515008,
+    "disk_mb": 256.6,
+    "vram_mb": 395.0,
+    "ms_per_prob": 99.5,
+    "tok_per_s": 1136.0,
+    "splits": {
+      "id": 0.0,
+      "ood_digits": 0.0,
+      "ood_ops": 0.0,
+      "ood_both": 0.0,
+      "ood_long": 0.0
+    },
+    "mean_acc": 0.0
+  },
+  {
+    "name": "SmolLM2-360M",
+    "kind": "hf",
+    "params": 361821120,
+    "disk_mb": 690.2,
+    "vram_mb": 936.0,
+    "ms_per_prob": 249.1,
+    "tok_per_s": 923.0,
+    "splits": {
+      "id": 0.1,
+      "ood_digits": 0.0,
+      "ood_ops": 0.0,
+      "ood_both": 0.0,
+      "ood_long": 0.025
+    },
+    "mean_acc": 0.025
+  },
+  {
+    "name": "Qwen2.5-0.5B",
+    "kind": "hf",
+    "params": 494032768,
+    "disk_mb": 942.3,
+    "vram_mb": 1066.0,
+    "ms_per_prob": 132.8,
+    "tok_per_s": 1142.0,
+    "splits": {
+      "id": 0.075,
+      "ood_digits": 0.0,
+      "ood_ops": 0.0,
+      "ood_both": 0.025,
+      "ood_long": 0.025
+    },
+    "mean_acc": 0.025
+  },
+  {
+    "name": "Qwen3-0.6B",
+    "kind": "hf",
+    "params": 596049920,
+    "disk_mb": 1433.7,
+    "vram_mb": 1730.0,
+    "ms_per_prob": 294.8,
+    "tok_per_s": 868.0,
+    "splits": {
+      "id": 0.15,
+      "ood_digits": 0.0,
+      "ood_ops": 0.0,
+      "ood_both": 0.0,
+      "ood_long": 0.025
+    },
+    "mean_acc": 0.034999999999999996
+  },
+  {
+    "name": "Qwen2.5-1.5B",
+    "kind": "hf",
+    "params": 1543714304,
+    "disk_mb": 2944.4,
+    "vram_mb": 3139.0,
+    "ms_per_prob": 357.8,
+    "tok_per_s": 690.0,
+    "splits": {
+      "id": 0.3,
+      "ood_digits": 0.2,
+      "ood_ops": 0.2,
+      "ood_both": 0.125,
+      "ood_long": 0.05
+    },
+    "mean_acc": 0.175
+  },
+  {
+    "name": "Qwen2.5-Math-1.5B",
+    "kind": "hf",
+    "params": 1543714304,
+    "disk_mb": 2944.4,
+    "vram_mb": 3120.0,
+    "ms_per_prob": 367.1,
+    "tok_per_s": 697.0,
+    "splits": {
+      "id": 0.7,
+      "ood_digits": 0.625,
+      "ood_ops": 0.25,
+      "ood_both": 0.1,
+      "ood_long": 0.025
+    },
+    "mean_acc": 0.33999999999999997
+  },
+  {
+    "name": "DeepSeek-R1-1.5B",
+    "kind": "hf",
+    "params": 1777088000,
+    "disk_mb": 3389.6,
+    "vram_mb": 3668.0,
+    "ms_per_prob": 719.3,
+    "tok_per_s": 701.0,
+    "splits": {
+      "id": 0.75,
+      "ood_digits": 0.625,
+      "ood_ops": 0.475,
+      "ood_both": 0.25,
+      "ood_long": 0.075
+    },
+    "mean_acc": 0.43499999999999994
+  },
+  {
+    "name": "Nemotron-Reas-1.5B",
+    "kind": "hf",
+    "params": 1777088000,
+    "disk_mb": 6779.1,
+    "vram_mb": 3671.0,
+    "ms_per_prob": 822.2,
+    "tok_per_s": 623.0,
+    "splits": {
+      "id": 0.425,
+      "ood_digits": 0.025,
+      "ood_ops": 0.175,
+      "ood_both": 0.025,
+      "ood_long": 0.025
+    },
+    "mean_acc": 0.13499999999999998
+  },
+  {
+    "name": "Ant-5M",
+    "params": 4713344,
+    "disk_mb": 18.0,
+    "vram_mb": 23.0,
+    "ms_per_prob": 14.2,
+    "splits": {
+      "id": 0.0,
+      "ood_digits": 0.0,
+      "ood_ops": 0.0,
+      "ood_both": 0.0,
+      "ood_long": 0.0
+    },
+    "mean_acc": 0.0
+  },
+  {
+    "name": "Supra-50M",
+    "params": 51786240,
+    "disk_mb": 197.6,
+    "vram_mb": 148.0,
+    "ms_per_prob": 15.5,
+    "splits": {
+      "id": 0.05,
+      "ood_digits": 0.0,
+      "ood_ops": 0.0,
+      "ood_both": 0.0,
+      "ood_long": 0.025
+    },
+    "mean_acc": 0.015000000000000003
+  }
+]
