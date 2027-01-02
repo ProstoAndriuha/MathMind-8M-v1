@@ -1,0 +1,125 @@
+{
+  "total": 250,
+  "ir_field": "ir_text",
+  "sympy_ok": 177,
+  "sympy_acc": 0.708,
+  "stage_a_eligible": 169,
+  "stage_a_coverage_of_sympy_ok": 0.9548,
+  "mathmind_ok": 160,
+  "mathmind_acc_on_eligible": 0.9467,
+  "e2e_mathmind_acc_all": 0.64,
+  "e2e_hybrid_acc_all": 0.672,
+  "by_lang": {
+    "ru": {
+      "total": 250,
+      "sympy_ok": 177,
+      "sympy_acc": 0.708,
+      "stage_a_eligible": 169,
+      "mathmind_ok": 160,
+      "mathmind_acc_on_eligible": 0.9467,
+      "e2e_mathmind_acc_all": 0.64,
+      "e2e_hybrid_acc_all": 0.672,
+      "core_err": 9
+    }
+  },
+  "error_attribution": {
+    "TRANSLATION_ERR": 73,
+    "CORE_ERR": 9,
+    "UNSUPPORTED_STAGE_A": 8
+  },
+  "unsupported_reasons": {
+    "stmt:ineq: t0 >= t1": 1,
+    "stmt:eq: x + (x - 30) = 110": 1,
+    "stmt:eq: x + (x - 8) = 22": 1,
+    "stmt:eq: x + 10*x = 88000": 1,
+    "stmt:eq: 2*x + 15 - 5 = 110": 1,
+    "stmt:eq: x + 5 - 3 = 12": 1,
+    "stmt:eq: 3*x + 5*(x + 2) = 42": 1,
+    "stmt:eq: 100 + 150 + x = 500": 1
+  },
+  "avg_mathmind_cpu_ms": 1271.1,
+  "elapsed_s": 218.97,
+  "core_error_samples": [
+    {
+      "id": "mgsm_ru_2",
+      "lang": "ru",
+      "gold": "70000",
+      "pred": "0",
+      "status": "OK",
+      "detail": "ok",
+      "ir": "<ir>\nlet t0 = 80000*(150/100)\nlet t1 = 80000+t0\nlet t2 = 80000+50000\nlet t3 = t1-t2\neval(t3)\n</ir>"
+    },
+    {
+      "id": "mgsm_ru_26",
+      "lang": "ru",
+      "gold": "243",
+      "pred": "242",
+      "status": "OK",
+      "detail": "ok",
+      "ir": "<ir>\nlet t0 = 3*(33/2)\nlet t1 = 3*(45/2)\nlet t2 = 3*42\nlet t3 = t0+t1+t2\neval(t3)\n</ir>"
+    },
+    {
+      "id": "mgsm_ru_38",
+      "lang": "ru",
+      "gold": "10",
+      "pred": "40/3",
+      "status": "OK",
+      "detail": "ok",
+      "ir": "<ir>\nlet t0 = 3\nlet t1 = 3/2\nlet t2 = t0 + t1 + t1\nlet t3 = 60/t2\neval(t3)\n</ir>"
+    },
+    {
+      "id": "mgsm_ru_45",
+      "lang": "ru",
+      "gold": "104",
+      "pred": "140",
+      "status": "OK",
+      "detail": "ok",
+      "ir": "<ir>\nlet t0 = 5\nlet t1 = t0 + t0*(2/5)\nlet t2 = 2*t1\nlet t3 = t0 + t1 + t2\nlet t4 = t3*4\neval(t4)\n</ir>"
+    },
+    {
+      "id": "mgsm_ru_111",
+      "lang": "ru",
+      "gold": "16",
+      "pred": "68/5",
+      "status": "OK",
+      "detail": "ok",
+      "ir": "<ir>\nlet t0 = 20/16\nlet t1 = 64-16\nlet t2 = 20 + t1*t0\nlet t3 = t2/10\nlet t4 = t3*2\neval(t4)\n</ir>"
+    },
+    {
+      "id": "mgsm_ru_212",
+      "lang": "ru",
+      "gold": "5",
+      "pred": "4",
+      "status": "OK",
+      "detail": "ok",
+      "ir": "<ir>\nlet t0 = 2*(3/2 + 6)\nlet t1 = t0/3\neval(t1)\n</ir>"
+    },
+    {
+      "id": "mgsm_ru_227",
+      "lang": "ru",
+      "gold": "9",
+      "pred": "37/4",
+      "status": "OK",
+      "detail": "ok",
+      "ir": "<ir>\nlet t0 = (13/2)\nlet t1 = 2 + 1 + 1 + (1/4)*2\nlet t2 = t0 + t1 + 3\nlet t3 = t2 - 5\neval(t3)\n</ir>"
+    },
+    {
+      "id": "mgsm_ru_230",
+      "lang": "ru",
+      "gold": "276000",
+      "pred": "492000",
+      "status": "OK",
+      "detail": "ok",
+      "ir": "<ir>\nlet t0 = 12*20000\nlet t1 = t0*(10/100)\nlet t2 = 12*1000\nlet t3 = t0+t1+t2\neval(t3)\n</ir>"
+    },
+    {
+      "id": "mgsm_ru_246",
+      "lang": "ru",
+      "gold": "27000",
+      "pred": "0",
+      "status": "OK",
+      "detail": "ok",
+      "ir": "<ir>\nlet t0 = 6*4*5\nlet t1 = 250*t0\nlet t2 = (10/100)*t1\nlet t3 = t1-t2\neval(t3)\n</ir>"
+    }
+  ]
+}

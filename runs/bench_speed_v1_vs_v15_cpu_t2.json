@@ -1,0 +1,23 @@
+[
+  {
+    "name": "MathMind-8M-v1 INT8",
+    "threads": 2,
+    "tok_s": 149.0,
+    "avg_ms": 558.6,
+    "avg_tok": 83.2
+  },
+  {
+    "name": "MathMind-8M-v1 INT8",
+    "threads": 4,
+    "tok_s": 105.2,
+    "avg_ms": 790.7,
+    "avg_tok": 83.2
+  },
+  {
+    "name": "MathMind-7M-v1.5 INT8",
+    "threads": 2,
+    "tok_s": 111.2,
+    "avg_ms": 690.4,
+    "avg_tok": 76.8
+  }
+]

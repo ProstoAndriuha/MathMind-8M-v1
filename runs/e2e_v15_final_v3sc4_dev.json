@@ -1,0 +1,138 @@
+{
+  "total": 300,
+  "ir_field": "ir_text",
+  "sympy_ok": 227,
+  "sympy_acc": 0.7567,
+  "stage_a_eligible": 215,
+  "stage_a_coverage_of_sympy_ok": 0.9471,
+  "mathmind_ok": 206,
+  "mathmind_acc_on_eligible": 0.9581,
+  "e2e_mathmind_acc_all": 0.6867,
+  "e2e_hybrid_acc_all": 0.7267,
+  "by_lang": {
+    "en": {
+      "total": 150,
+      "sympy_ok": 125,
+      "sympy_acc": 0.8333,
+      "stage_a_eligible": 120,
+      "mathmind_ok": 117,
+      "mathmind_acc_on_eligible": 0.975,
+      "e2e_mathmind_acc_all": 0.78,
+      "e2e_hybrid_acc_all": 0.8133,
+      "core_err": 3
+    },
+    "ru": {
+      "total": 150,
+      "sympy_ok": 102,
+      "sympy_acc": 0.68,
+      "stage_a_eligible": 95,
+      "mathmind_ok": 89,
+      "mathmind_acc_on_eligible": 0.9368,
+      "e2e_mathmind_acc_all": 0.5933,
+      "e2e_hybrid_acc_all": 0.64,
+      "core_err": 6
+    }
+  },
+  "error_attribution": {
+    "TRANSLATION_ERR": 73,
+    "CORE_ERR": 9,
+    "UNSUPPORTED_STAGE_A": 12
+  },
+  "unsupported_reasons": {
+    "op_BitXor": 2,
+    "stmt:eq: (40/100)*x = (25/100": 1,
+    "node_Name": 1,
+    "stmt:eq: x + 2*x + 2*x = 100": 1,
+    "stmt:eq: (1/4)*(3/4)*x = 750": 1,
+    "stmt:eq: 4*x + 600 = 10000": 1,
+    "stmt:eq: x + 8*x = 27": 1,
+    "stmt:eq: x*(1+20/100) = 192": 1,
+    "stmt:eq: 15*x = 450": 1,
+    "stmt:eq: 8*x = 640": 1
+  },
+  "avg_mathmind_cpu_ms": 968.9,
+  "elapsed_s": 209.2,
+  "core_error_samples": [
+    {
+      "id": "gsm8k_dev_en_27",
+      "lang": "en",
+      "gold": "400",
+      "pred": "5200",
+      "status": "OK",
+      "detail": "ok",
+      "ir": "<ir>\nlet t0 = 800 - 800*(70/100)\nlet t1 = t0 + 400 - 400*(3/5)\neval(t1)\n</ir>"
+    },
+    {
+      "id": "gsm8k_dev_en_47",
+      "lang": "en",
+      "gold": "15",
+      "pred": null,
+      "status": "CORE_EXEC_FAIL",
+      "detail": "no_ans on (90-60)/10",
+      "ir": "<ir>\nlet t0 = 60/5\nlet t1 = (90-60)/10\nlet t2 = t0+t1\neval(t2)\n</ir>"
+    },
+    {
+      "id": "gsm8k_dev_en_93",
+      "lang": "en",
+      "gold": "14000",
+      "pred": "13992",
+      "status": "OK",
+      "detail": "ok",
+      "ir": "<ir>\nlet t0 = 1000*8\nlet t1 = 2*1000*3\nlet t2 = t0+t1\neval(t2)\n</ir>"
+    },
+    {
+      "id": "gsm8k_dev_ru_160",
+      "lang": "ru",
+      "gold": "295",
+      "pred": "1177/4",
+      "status": "OK",
+      "detail": "ok",
+      "ir": "<ir>\nlet t0 = 100*3\nlet t1 = t0+80\nlet t2 = t1/4\nlet t3 = t2+200\neval(t3)\n</ir>"
+    },
+    {
+      "id": "gsm8k_dev_ru_162",
+      "lang": "ru",
+      "gold": "2290",
+      "pred": "1891",
+      "status": "OK",
+      "detail": "ok",
+      "ir": "<ir>\nlet t0 = 80*12\nlet t1 = (346-80)*(1/2)*7\nlet t2 = (346-80)-(346-80)*(1/2)\nlet t3 = t2*3\nlet t4 = t0+t1+t3\neval(t4)\n</ir>"
+    },
+    {
+      "id": "gsm8k_dev_ru_189",
+      "lang": "ru",
+      "gold": "48",
+      "pred": "45",
+      "status": "OK",
+      "detail": "ok",
+      "ir": "<ir>\nlet t0 = 1456/13\nlet t1 = t0/7\nlet t2 = t1+32\neval(t2)\n</ir>"
+    },
+    {
+      "id": "gsm8k_dev_ru_198",
+      "lang": "ru",
+      "gold": "30",
+      "pred": "35",
+      "status": "OK",
+      "detail": "ok",
+      "ir": "<ir>\nlet t0 = 1\nlet t1 = (30/60)\nlet t2 = 1\nlet t3 = (20/60)\nlet t4 = t0 + t1 + t2 + t3\nlet t5 = 20/6\nlet t6 = t5 - t4\nlet t7 = t6 * 60\neval(t7)\n</ir>"
+    },
+    {
+      "id": "gsm8k_dev_ru_256",
+      "lang": "ru",
+      "gold": "108",
+      "pred": "113",
+      "status": "OK",
+      "detail": "ok",
+      "ir": "<ir>\nlet t0 = 8/(1/4)\nlet t1 = 3 + 3/8\nlet t2 = t1*t0\neval(t2)\n</ir>"
+    },
+    {
+      "id": "gsm8k_dev_ru_281",
+      "lang": "ru",
+      "gold": "1728",
+      "pred": "1768",
+      "status": "OK",
+      "detail": "ok",
+      "ir": "<ir>\nlet t0 = 3456*(1/4)\nlet t1 = 2*t0\neval(t1)\n</ir>"
+    }
+  ]
+}

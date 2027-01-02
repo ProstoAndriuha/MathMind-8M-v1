@@ -6,154 +6,154 @@ language:
 tags:
   - math
   - arithmetic
+  - fractions
   - reasoning
   - looped-transformer
   - tiny-llm
+  - neuro-symbolic
   - rlvr
   - grpo
   - onnx
   - int8
+  - gguf
   - from-scratch
 library_name: pytorch
 pipeline_tag: text-generation
 ---
 
-# MathMind-8M-v1
+# MathMind-7M-v1.5 + Translator v3
 
 [![GitHub](https://img.shields.io/badge/GitHub-ProstoAndriuha%2FMathMind--8M--v1-blue)](https://github.com/ProstoAndriuha/MathMind-8M-v1)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-**MathMind-8M-v1** (`soup_v5.pt` / `soup_v5_int8.onnx`) is an **8.06M-parameter** from-scratch looped reasoning Transformer trained on a single consumer **RTX 4060 Laptop GPU (8 GB VRAM)** for exact step-by-step integer arithmetic. Full training code, test suite, and benchmark runners are on [GitHub](https://github.com/ProstoAndriuha/MathMind-8M-v1).
-
-On a fair, un-choked **12-model `standard` benchmark** (thinking LLMs given `2048 → 6144` tokens at recommended `temp=0.6`, instruct LLMs `1024 → 2048`), it reaches **`91.5%` greedy accuracy** in only **`294` tokens/problem** — outperforming `DeepScaleR-1.5B` (`86.0%`), `Qwen2.5-Math-1.5B` (`81.5%`), `SmolLM3-3B` (`81.0%`), `Qwen3-0.6B` (`81.0%`), `AceMath-1.5B` (`77.5%`), `DeepSeek-R1-1.5B` (`62.5%`), and `Qwen2.5-1.5B` (`51.5%`) at **`74×–382×` fewer parameters**.
-
-> **Honest Scope:** `MathMind-8M-v1` is a narrow symbolic specialist (`vocab=23`, exact integer `+ - * /` and parentheses). General `1.5B–3B` LLMs handle language, algebra, proofs, and code; top thinking LLMs (`Nemotron-Reas-1.5B` `99.5%`, `Qwen3-1.7B` `95.5%`, `VibeThinker-1.5B` `94.5%`) surpass `v1` on raw accuracy when allowed `3,237–5,051` tokens/problem (`11×–17×` longer).
+A compact, verifiable neuro-symbolic math system combining:
+- **`MathMind-7M-v1.5`** (`7,169,028` parameters, **`7.40 MB` INT8 ONNX**, trained from scratch on a single RTX 4060 8 GB) — exact multi-step `SSA/DAG` arithmetic & exact fractions engine.
+- **`Translator v3`** (`Qwen3-1.7B` fine-tune, `3.3 GB` BF16 / **`1.05 GB` `Q4_K_M` GGUF**, Apache 2.0 base) — EN/RU word-problem → `IR v0.1` compiler with `ir_v01.gbnf` grammar decoding.
 
 ---
 
 ## Model Details
 
-- **Architecture:** Decoder-only Looped Transformer (`MathTransformer`), **`8,057,088` parameters** (`10` physical layers × `2` recurrent loops = `20` effective layers)
-- **Width / Heads / FFN:** `d_model=256`, `n_heads=4`, `ffn_dim=704` (SwiGLU), tied `tok_emb`/`lm_head`
-- **Positional Encoding:** **NoPE** (causal mask) + **Abacus Embeddings** (`arXiv:2405.17399`) with per-example random digit offset
-- **Norms:** Pre-norm `RMSNorm` + `QK-Norm`
-- **Vocabulary:** `23` tokens with **LSB-first reversed digits** inside `<think>`
-- **Artifacts:**
-  - `soup_v5.pt` (`30.8 MB` PyTorch checkpoint — **single release model**)
-  - `soup_v5_fp32.onnx` (`30.98 MB` standalone KV-cached ONNX, max prefill diff `2.38e-5`)
-  - `soup_v5_int8.onnx` (**`8.04 MB`** deduplicated INT8 ONNX, `342.7 tok/s` avg on 4T CPU)
+### `MathMind-7M-v1.5` (Symbolic Core)
+- **Architecture:** Decoder-only Looped Transformer (`4` physical layers × `5` recurrent loops = `20` effective layers)
+- **Dimensions:** `d_model=384`, `n_heads=6`, `vocab_size=78`
+- **Encodings & Innovations:** `NoPE` + `Abacus Embeddings` (`max_pos=128, max_offset=32`) + `Paren-Depth` + `Cross-Operand Position Coupling` + `ResFormer` + `QK-Norm`
+- **Checkpoint / Export:** `runs/v15_super_polished/super_combo_polished_qat.pt`, standalone INT8 ONNX (**`7.40 MB`**, `111.2 tok/s` on 2-thread CPU)
+
+### `Translator v3` (EN/RU → `IR v0.1`)
+- **Base:** `Qwen/Qwen3-1.7B` (Apache 2.0)
+- **Artifacts:** `runs/translator_v3_qwen3_1_7b_final/` (`3.3 GB` BF16), `runs/translator_v3_gguf/translator_v3_q4_k_m.gguf` (**`1.05 GB`**, **`2,060.5 tok/s` prompt / `146.7 tok/s` gen** on CUDA with `--grammar-file ir_v01.gbnf`)
+- **Vocab Trim (experimental build):** `151,936 → 18,048` tokens (`88.12%` trimmed, **`-523.0 MB` BF16 saved**; RU `top1_match=true, max_logit_diff=0.0`; EN caught 1 unseen BPE `" clips"` — requires `tokenizer.json` remap/fallback before production use)
 
 ---
 
 ## Evaluation Results
 
-### 1. Fair 12-Model `standard` Leaderboard (`n=40/split`, `seed=1234`)
+### 1. Table 1 — Pure Arithmetic & `MathIQ-225` (`MathMind-7M-v1.5` vs `v1` vs Competitors)
 
-| Model | Params | Avg Tok | Trunc | `id` | `ood_digits` | `ood_ops` | `ood_both` | `ood_long` | **Mean** |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Nemotron-Reas-1.5B | 1,777M | 4,637 | 0.5% | 100.0% | 100.0% | 100.0% | 100.0% | 97.5% | **99.5%** |
-| Qwen3-1.7B | 1,721M | 3,237 | 4.5% | 100.0% | 90.0% | 100.0% | 97.5% | 90.0% | **95.5%** |
-| VibeThinker-1.5B | 1,544M | 5,051 | 7.5% | 100.0% | 92.5% | 100.0% | 85.0% | 95.0% | **94.5%** |
-| **MathMind-8M-v1** | **8.06M** | **294** | **0.0%** | **97.5%** | **87.5%** | **97.5%** | **85.0%** | **90.0%** | **91.5%** |
-| DeepScaleR-1.5B | 1,777M | 1,858 | 1.5% | 92.5% | 85.0% | 87.5% | 80.0% | 85.0% | 86.0% |
-| Qwen2.5-Math-1.5B | 1,544M | 365 | 1.0% | 95.0% | 92.5% | 77.5% | 87.5% | 55.0% | 81.5% |
-| SmolLM3-3B | 3,080M | 2,353 | 11.0% | 95.0% | 70.0% | 95.0% | 75.0% | 70.0% | 81.0% |
-| Qwen3-0.6B | 596M | 2,640 | 10.0% | 95.0% | 90.0% | 85.0% | 70.0% | 65.0% | 81.0% |
-| AceMath-1.5B | 1,544M | 361 | 0.0% | 97.5% | 75.0% | 77.5% | 80.0% | 57.5% | 77.5% |
-| DeepSeek-R1-1.5B | 1,777M | 854 | 2.0% | 85.0% | 70.0% | 72.5% | 52.5% | 32.5% | 62.5% |
-| Qwen2.5-1.5B | 1,544M | 350 | 0.0% | 80.0% | 70.0% | 45.0% | 45.0% | 17.5% | 51.5% |
-| Arithmetic-SLM-32M | 19.4M | 12 | 0.0% | 2.5% | 0.0% | 0.0% | 2.5% | 0.0% | 1.0% |
+| Model | Params | `v1_5split` (200) | `MathIQ-225` (225) | `inv3` | Avg Tok (`std` / `MathIQ`) |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Nemotron-Reas-1.5B | 1,777.1M | **99.5%** | **97.78%** | **100.0%** | 4,637 / 2,563 |
+| **`MathMind-7M-v1.5` (ours)** | **7.17M** | **99.0%** | **96.44%** | **96.0%** | **~77** |
+| Qwen3-1.7B | 1,720.6M | 95.5% | 93.44% | 92.0% | 3,237 / 2,902 |
+| VibeThinker-1.5B | 1,543.7M | 94.5% | 91.78% | 92.0% | 5,051 / 3,291 |
+| AceMath-1.5B | 1,543.7M | 77.5% | 94.00% | 92.0% | 361 / 314 |
+| SmolLM3-3B | 3,075.1M | 81.0% | 89.78% | 96.0% | 2,353 / 2,020 |
+| Qwen2.5-Math-1.5B | 1,543.7M | 81.5% | 88.67% | 80.0% | 365 / 310 |
+| Qwen3-0.6B | 596.1M | 81.0% | 85.00% | 100.0% | 2,641 / 2,151 |
+| DeepScaleR-1.5B | 1,777.1M | 86.0% | 84.67% | 68.0% | 1,858 / 483 |
+| **`MathMind-8M-v1` (`soup_v5`)** | **8.06M** | **91.5%** | **65.44%** | **76.0%** | **294 / —** |
+| DeepSeek-R1-1.5B | 1,777.1M | 62.5% | 73.33% | 44.0% | 855 / 414 |
+| Qwen2.5-1.5B | 1,543.7M | 51.5% | — | — | 351 / — |
+| Arithmetic-SLM-32M | 19.4M | 1.0% | — | — | 12 / — |
 
-### 2. `MathIQ-Bench` Cognitive Suite (`225` Tasks, `seed=2027`)
+*Extended `MathMind-7M-v1.5` internal suites (`runs/bench_v15_super_polished_full.json`): `iq_7split 86.8%` (250), `w2_300 95.0%` (500), `stage_b100 92.5%` (40), `edge350 87.6%` (250), `Counterfactual 100.0% (50/50)`.*
 
-| Model | Avg Tok | Trunc | `carry` | `nest` | `zdiv` | `prec` | `canc` | `eqAcc` | **`inv3`** | **Mean** |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Nemotron-Reas-1.5B | 2,562 | 1.8% | 93.3% | 93.3% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | **97.8%** |
-| AceMath-1.5B | 314 | 0.9% | 96.7% | 96.7% | 83.3% | 90.0% | 100.0% | 97.3% | 92.0% | **94.0%** |
-| Qwen3-1.7B | 2,902 | 6.7% | 80.0% | 90.0% | 96.7% | 100.0% | 96.7% | 97.3% | 92.0% | **93.4%** |
-| VibeThinker-1.5B | 3,291 | 8.0% | 80.0% | 80.0% | 96.7% | 100.0% | 96.7% | 97.3% | 92.0% | 91.8% |
-| SmolLM3-3B | 2,020 | 8.0% | 70.0% | 93.3% | 83.3% | 96.7% | 96.7% | 98.7% | 96.0% | 89.8% |
-| Qwen2.5-Math-1.5B | 310 | 0.0% | 90.0% | 86.7% | 66.7% | 96.7% | 100.0% | 92.0% | 80.0% | 88.7% |
-| Qwen3-0.6B | 2,151 | 6.2% | 63.3% | 63.3% | 90.0% | 93.3% | 100.0% | 100.0% | 100.0% | 85.0% |
-| DeepScaleR-1.5B | 483 | 0.0% | 73.3% | 83.3% | 86.7% | 76.7% | 100.0% | 88.0% | 68.0% | 84.7% |
-| DeepSeek-R1-1.5B | 414 | 0.4% | 60.0% | 53.3% | 73.3% | 83.3% | 90.0% | 80.0% | 44.0% | 73.3% |
-| **MathMind-8M-v1** (`fmt=100%`) | **—** | **0.0%** | **66.7%** | **70.0%** | **10.0%** | **96.7%** | **60.0%** | **89.3%** | **76.0%** | **65.4%** |
+### 2. Table 2 — 17-Model Symbolic Suite (`n=300`, `6×50` categories, Kaggle `T4×2`)
 
-### 3. Training Stages / Technology Gains (`8M`)
+| Model | Params | Avg Tok | **`fractions_exact`** | `ssa_multistep` | **Raw Overall** |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| `IR v0.1 Oracle` | — | — | 50/50 | 50/50 | 300/300 (100.0%) |
+| Qwen2.5-Math-1.5B | 1,543.7M | 435.4 | 0/50 | 50/50 | 247/300 (82.3%) |
+| AceMath-1.5B | 1,543.7M | 372.9 | 0/50 | 50/50 | 245/300 (81.7%) |
+| DeepScaleR-1.5B | 1,777.1M | 1,349.5 | 4/50 | 49/50 | 244/300 (81.3%) |
+| DeepSeek-R1-1.5B | 1,777.1M | 462.1 | 1/50 | 49/50 | 240/300 (80.0%) |
+| SmolLM3-3B | 3,075.1M | 1,306.3 | 1/50 | 49/50 | 239/300 (79.7%) |
+| Qwen3-0.6B | 596.1M | 1,431.6 | 3/50 | 46/50 | 233/300 (77.7%) |
+| VibeThinker-1.5B | 1,543.7M | 1,509.5 | 4/50 | 35/50 | 215/300 (71.7%) |
+| Nemotron-Reas-1.5B | 1,777.1M | 1,524.3 | 12/50 | 25/50 | 214/300 (71.3%) |
+| Qwen3-1.7B | 1,720.6M | 1,512.7 | 3/50 | 28/50 | 198/300 (66.0%) |
+| Qwen2.5-1.5B | 1,543.7M | 156.8 | 0/50 | 27/50 | 188/300 (62.7%) |
+| Qwen2.5-0.5B | 494.0M | 306.0 | 0/50 | 38/50 | 171/300 (57.0%) |
+| **MathMind-7M-v1.5 (INT8)** | **7.17M** | **76.8** | **33/50 (66.0%)** | **50/50 (100%)** | **83/300** *(83/100 supp.)* |
+| **MathMind-8M-v1** | **8.06M** | **83.2** | *0/50 (unsupp.)* | **50/50 (100%)** | **50/300** *(50/50 supp.)* |
+| SmolLM2-360M | 361.8M | 163.0 | 1/50 | 0/50 | 13/300 (4.3%) |
+| SmolLM2-135M | 134.5M | 364.2 | 1/50 | 0/50 | 11/300 (3.7%) |
+| Supra-50M | 51.8M | 128.0 | 0/50 | 0/50 | 2/300 (0.7%) |
+| Ant-10M / Ant-5M | 9.9M / 4.7M | 128.0 | 0/50 | 0/50 | 0/300 (0.0%) |
 
-| Stage | Technique Added | `standard` Mean | IQ Base-5 |
-| :--- | :--- | ---: | ---: |
-| `v1` (`6.45M`) | `reverse_digits` + `Abacus` + `Muon` + Dr. GRPO | 18.5% | — |
-| `v2` (`8.06M`) | `10L` + `Abacus(offset=16)` + Dr. GRPO / DAPO | 67.5% | 24.4% |
-| `v3` | `scratchpad_mul` + `errors_v2` replay (`mul: 265 → 4`) | 85.8% | 39.2% |
-| `v4 / v4.1` | `scratchpad_div` + `ans_weight=2.5` + `hard-buckets` RL | 87.6% | 50.0% |
-| `v5-SFT` | `10L × 2 loops` + `NoPE` + `scratchpad_addsub` + `EMA` | 88.7% | 44.8% |
-| `v5.1-SFT` | Error mining replay (`max_seq_len=1280`) | 89.7% | 56.8% |
-| **`soup_v5` (v1)** | **Dr. GRPO `--step-credit` + Model Soup (`0.4 / 0.6`)** | **91.5%** | **57.2%** |
+*`Arithmetic-SLM-32M` errored on `tie_weights(recompute_mapping)` in Kaggle `transformers`.*
 
-### 4. Unseen OOD Stress Suite (`seed=2026`, `n=50/split`, `2048` tok)
+### 3. Table 3A — Word Problems (Colab `T4`, 10/10 competitors)
 
-Base SFT trained strictly on **`≤5` digits** and **`≤8` ops**. `digits_9_10` and `ops_15_20` were never seen during training, mining, or RL.
-
-| Split | Greedy (Pure) | `BoK8+SC` (AST) | `pass@8` |
+| Model | `GSM8K` (300) | `SVAMP` (300) | **`MGSM-RU` (250)** |
 | :--- | ---: | ---: | ---: |
-| `digits_6_8` | `60.0%` (`50.0%` EM) | `62.0%` (`52.0%` EM) | `62.0%` |
-| `ops_10_14` | `54.0%` (`24.0%` EM) | `54.0%` (`26.0%` EM) | `60.0%` |
-| `stress_all_neg` | `84.0%` (`46.0%` EM) | `86.0%` (`48.0%` EM) | `88.0%` |
-| `hard_div_only` | `68.0%` (`42.0%` EM) | `74.0%` (`42.0%` EM) | `80.0%` |
-| `extreme_mix` | `20.0%` (`6.0%` EM) | `28.0%` (`12.0%` EM) | `34.0%` |
-| `digits_9_10` *(never seen)* | `6.0%` (`2.0%` EM) | `6.0%` (`2.0%` EM) | `8.0%` |
-| `ops_15_20` *(never seen)* | `16.0%` (`4.0%` EM) | `18.0%` (`4.0%` EM) | `18.0%` |
-| **Base-5 / All-7 Mean** | **`57.2%` / `44.0%`** | **`60.8%` / `46.9%`** | **`66.4%` / `50.0%`** |
+| **Translator v3 + MathMind-7M-v1.5 (Hybrid E2E)** | **72.67%** *(EN 81.3 / RU 64.0)* | **85.33%** *(100% core)* | **`67.2%`** *(70.8% Tr.)* |
+| AceMath-1.5B | 88.0% | 92.3% | 60.4% |
+| Qwen2.5-Math-1.5B | 86.0% | 91.7% | 22.8% |
+| DeepSeek-R1-1.5B | 74.7% | 82.3% | 49.2% |
+| Qwen2.5-1.5B | 73.0% | 83.0% | 50.4% |
+| DeepScaleR-1.5B *(1024t cap)* | 55.0% | 75.3% | 46.8% |
+| Qwen3-0.6B | 52.7% | 71.3% | 51.2% |
+| Qwen2.5-0.5B | 44.0% | 56.3% | 20.0% |
+| Qwen3-1.7B *(1024t cap)* | 36.7% | 59.0% | 45.2% |
+| Nemotron-Reas-1.5B *(1024t cap)* | 24.0% | 45.3% | 28.0% |
+| SmolLM2-360M | 11.7% | 19.3% | 1.2% |
+
+*Sealed holdout (`n=200`): `62.0%` Hybrid E2E (`EN 65.0% / RU 59.0%`, `94.3%` core accuracy on eligible IR).*
+
+### 4. Table 3B — OOD Competition Math (Equal Fixed Budget vs Official Cards)
+
+**Fixed budget** (`max_new_tokens=1536` reasoning / `1024` instruct on Kaggle `T4×2`):
+
+| Model | Budget | `aime_2024` (30) | `aime_2025` (30) | `amc_2023` (83) | `math500_en` (100) | `math500_ru` (100) | `minervamath` (100) |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| AceMath-1.5B | 1,024t | 10.0% (3) | **13.3% (4)** | 39.8% (33) | **66.0%** | **59.0%** | **22.0%** |
+| Qwen2.5-Math-1.5B | 1,024t | 10.0% (3) | 6.7% (2) | **43.4% (36)** | 61.0% | 48.0% | 16.0% |
+| DeepScaleR-1.5B | 1,536t | 3.3% (1) | 0.0% (0) | 15.7% (13) | 44.0% | 41.0% | 10.0% |
+| DeepSeek-R1-1.5B | 1,536t | 3.3% (1) | 0.0% (0) | 10.8% (9) | 37.0% | 42.0% | 11.0% |
+| Qwen3-0.6B | 1,536t | 3.3% (1) | 0.0% (0) | 15.7% (13) | 30.0% | 28.0% | 8.0% |
+| Qwen3-1.7B | 1,536t | 3.3% (1) | 6.7% (2) | 12.0% (10) | 23.0% | 30.0% | 8.0% |
+| VibeThinker-1.5B | 1,536t | 0.0% (0) | 0.0% (0) | 12.0% (10) | 27.0% | 32.0% | 9.0% |
+| Nemotron-Reas-1.5B | 1,536t | 0.0% (0) | 0.0% (0) | 10.8% (9) | 27.0% | 29.0% | 9.0% |
+| SmolLM3-3B *(12h cap)* | 1,536t | 3.3% (1) | 3.3% (1) | 12.0% (10) | *N/A* | *N/A* | *N/A* |
+| **Translator v3 (ours)** | IR v0.1 | 0.0% *(70% parse)* | 0.0% *(63.3%)* | 10.8% *(66.3%)* | **27.0%** *(L1 54.5%)* | 18.0% *(L1 45.5%)* | 6.0% *(46%)* |
+
+*Every reasoning model above averaged exactly `1,536.0` tokens on every Table 3B suite — truncated mid-`<think>`.*
+
+**Official author-reported model-card / paper scores** *(unrestricted / long-context `8k–40k` — NOT directly comparable to fixed `1,024t`/`1,536t` runs; `—` = not reported in primary source)*:
+
+| Model | `GSM8K` | `AIME 2024` | `AIME 2025` | `AMC 2023` | `MATH / MATH-500` | `Minerva` | Protocol / Source |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| VibeThinker-1.5B | — | **80.3%** | **74.4%** | — | — | — | `max_len=40,960`, `HMMT25: 50.4%` (card) |
+| Nemotron-Reas-1.5B | — | 48.13% | 33.33% | **79.29%** | **91.89%** | **47.98%** | `pass@1`, long ctx, `Olympiad: 60.22%` (card) |
+| DeepScaleR-1.5B | — | 43.1% | 31.46%† | 73.6% | 87.8% | 30.2% | `avg@16`, `8k→24k`, `Olympiad: 50.0%` (card) |
+| DeepSeek-R1-1.5B | — | 28.9% | 22.71%† | 62.9% | 83.9% | 26.5%† | `pass@1`, `32k` ctx (card; †peer card) |
+| SmolLM3-3B *(think)* | 67.63% *(base)* | — | 36.7% | — | 46.10% *(base)* | — | Extended thinking, `GSM-Plus: 83.4%` (card) |
+| Qwen3-1.7B *(think)* | 65.88% *(base)* | — | 30.7% | — | 41.64% *(base)* | — | Extended thinking, `GSM-Plus: 79.4%` (`SmolLM3` card) |
+| Qwen3-0.6B | — | — | — | — | — | — | Not tabulated in local card |
+| AceMath-1.5B-Instruct | **86.95%** | — | — | — | 76.84% | 41.54% | Greedy `pass@1` (AceMath paper) |
+| Qwen2.5-Math-1.5B-Instruct | 84.80% | — | — | — | 75.80% *(~80% TIR)* | 29.40% | Greedy CoT (AceMath / Qwen2.5-Math report) |
+| Qwen2.5-1.5B-Instruct | 73.2% | — | — | — | 55.2% | — | Qwen2.5 Technical Report |
+| Qwen2.5-0.5B-Instruct | 49.6% | — | — | — | 34.4% | — | Qwen2.5 Technical Report |
+| SmolLM2-360M-Instruct | 7.43% | — | — | — | — | — | `5-shot` (card) |
+| SmolLM2-135M-Instruct | 1.4% | — | — | — | — | — | `5-shot` (card) |
 
 ---
 
-## Usage
+## Limitations & Disclosures
 
-### PyTorch (GPU CUDA Graph + PLD)
-
-```python
-import torch
-from pathlib import Path
-from src.tokenizer import MathTokenizer
-from src.train_sft import load_checkpoint
-
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-tok = MathTokenizer()
-model, cfg, meta = load_checkpoint(Path("runs/soup_v5.pt"), device)
-model.eval()
-
-expr = "482917 * 6384"
-prompt = torch.tensor([tok.encode(tok.format_prompt(expr))], dtype=torch.long, device=device)
-with torch.no_grad(), torch.amp.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=device.type == "cuda"):
-    full_ids, _, _ = model.generate(
-        prompt, max_new_tokens=1024, temperature=0.0,
-        use_static_cache=True, use_cuda_graph=(device.type == "cuda"),
-        use_pld=True, pld_ngram=3, pld_draft_k=10,
-    )
-_, ans, fmt_ok = tok.parse_completion(tok.decode(full_ids[0, prompt.shape[1]:].tolist()), reverse_cot_digits=bool(meta["reverse_cot_digits"]))
-print("Answer:", ans, "| Format OK:", fmt_ok)
-```
-
-### Standalone CPU (ONNX INT8, `8.04 MB`)
-
-```python
-import onnxruntime as ort
-from src.export_onnx import generate_onnx
-from src.tokenizer import MathTokenizer
-
-tok = MathTokenizer()
-sess = ort.InferenceSession("runs/onnx/soup_v5_int8.onnx", providers=["CPUExecutionProvider"])
-out_ids, sec = generate_onnx(sess, tok, "482917 * 6384", n_eff_layers=20, n_heads=4, head_dim=64)
-_, ans, _ = tok.parse_completion(tok.decode(out_ids), reverse_cot_digits=True)
-print(f"Answer: {ans} ({len(out_ids)/sec:.1f} tok/s on CPU)")
-```
-
----
-
-## Limitations
-
-- **Exact integer arithmetic only** (`+ - * /`, parentheses, negatives). No fractions, floats, algebra, or natural-language word problems.
-- **Full-expression rewriting bottleneck:** Long-tail copying slips appear on extreme lengths (`15–20` ops, `9–10+` digits). Fixed in planned `MathMind v1.5` via `SSA/DAG`.
-- **Internal zeros in division (`zero_quotient_div: 10.0%`):** Fixed in `v1.5` via explicit `r < d -> 0` scratchpad steps.
-- **Fixed 2-loop depth:** Always run with `num_loops=2` (`L1 == L2` agreement is `19.7%`).
+- **Compute & budget limit:** All competitor evaluations were performed on **free-tier `Kaggle T4×2` and `Colab T4` GPUs** with fixed `max_new_tokens=1536/1024`. Reasoning models that require `8k–32k` tokens per problem are truncated mid-thought under this budget.
+- **IR v0.1 scope:** `MathMind-7M-v1.5` covers exact `ssa_multistep` and `fractions_exact` arithmetic only. Symbolic combinatorics, linear equations, number theory, powers/roots/logs, and competition proofs are outside `IR v0.1` (handled via hybrid fallback or left for future IR versions).
+- **Vocab Trim EN edge case:** `runs/translator_v3_trimmed/` saves `523.0 MB` BF16 with exact RU parity (`max_logit_diff=0.0`), but 1 unseen EN BPE token (`" clips"`) fell back — do not ship trimmed weights without remapping `tokenizer.json`.
+- **Legacy model:** `MathMind-8M-v1` (`soup_v5.pt`, `8.04 MB` INT8 ONNX, `91.5%` on fair 12-model `standard` integer arithmetic suite) remains available for pure integer arithmetic.

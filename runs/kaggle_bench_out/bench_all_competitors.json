@@ -1,0 +1,986 @@
+{
+  "table2": {
+    "Ant-5M": {
+      "hf_id": "GODELEV/Ant-5M",
+      "params_m": 4.71,
+      "overall": 0.0,
+      "ok": 0,
+      "n": 300,
+      "avg_tokens": 128.0,
+      "by_cat": {
+        "combinatorics": {
+          "ok": 0,
+          "n": 50,
+          "acc": 0.0
+        },
+        "fractions_exact": {
+          "ok": 0,
+          "n": 50,
+          "acc": 0.0
+        },
+        "linear_eq": {
+          "ok": 0,
+          "n": 50,
+          "acc": 0.0
+        },
+        "number_theory": {
+          "ok": 0,
+          "n": 50,
+          "acc": 0.0
+        },
+        "powers_roots_log": {
+          "ok": 0,
+          "n": 50,
+          "acc": 0.0
+        },
+        "ssa_multistep": {
+          "ok": 0,
+          "n": 50,
+          "acc": 0.0
+        }
+      },
+      "sec": 24.1
+    },
+    "Ant-10M": {
+      "hf_id": "GODELEV/Ant-10M",
+      "params_m": 9.9,
+      "overall": 0.0,
+      "ok": 0,
+      "n": 300,
+      "avg_tokens": 128.0,
+      "by_cat": {
+        "combinatorics": {
+          "ok": 0,
+          "n": 50,
+          "acc": 0.0
+        },
+        "fractions_exact": {
+          "ok": 0,
+          "n": 50,
+          "acc": 0.0
+        },
+        "linear_eq": {
+          "ok": 0,
+          "n": 50,
+          "acc": 0.0
+        },
+        "number_theory": {
+          "ok": 0,
+          "n": 50,
+          "acc": 0.0
+        },
+        "powers_roots_log": {
+          "ok": 0,
+          "n": 50,
+          "acc": 0.0
+        },
+        "ssa_multistep": {
+          "ok": 0,
+          "n": 50,
+          "acc": 0.0
+        }
+      },
+      "sec": 27.4
+    },
+    "Arithmetic-SLM-32M": {
+      "hf_id": "WhirlwindAI/Arithmetic-SLM",
+      "error": "TypeError: TinyGPTModel.tie_weights() got an unexpected keyword argument 'recompute_mapping'"
+    },
+    "Supra-50M": {
+      "hf_id": "SupraLabs/Supra-50M-Base",
+      "params_m": 51.79,
+      "overall": 0.006666666666666667,
+      "ok": 2,
+      "n": 300,
+      "avg_tokens": 128.0,
+      "by_cat": {
+        "combinatorics": {
+          "ok": 0,
+          "n": 50,
+          "acc": 0.0
+        },
+        "fractions_exact": {
+          "ok": 0,
+          "n": 50,
+          "acc": 0.0
+        },
+        "linear_eq": {
+          "ok": 0,
+          "n": 50,
+          "acc": 0.0
+        },
+        "number_theory": {
+          "ok": 2,
+          "n": 50,
+          "acc": 0.04
+        },
+        "powers_roots_log": {
+          "ok": 0,
+          "n": 50,
+          "acc": 0.0
+        },
+        "ssa_multistep": {
+          "ok": 0,
+          "n": 50,
+          "acc": 0.0
+        }
+      },
+      "sec": 28.9
+    },
+    "SmolLM2-135M": {
+      "hf_id": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "params_m": 134.52,
+      "overall": 0.03666666666666667,
+      "ok": 11,
+      "n": 300,
+      "avg_tokens": 364.2,
+      "by_cat": {
+        "combinatorics": {
+          "ok": 3,
+          "n": 50,
+          "acc": 0.06
+        },
+        "fractions_exact": {
+          "ok": 1,
+          "n": 50,
+          "acc": 0.02
+        },
+        "linear_eq": {
+          "ok": 0,
+          "n": 50,
+          "acc": 0.0
+        },
+        "number_theory": {
+          "ok": 2,
+          "n": 50,
+          "acc": 0.04
+        },
+        "powers_roots_log": {
+          "ok": 5,
+          "n": 50,
+          "acc": 0.1
+        },
+        "ssa_multistep": {
+          "ok": 0,
+          "n": 50,
+          "acc": 0.0
+        }
+      },
+      "sec": 163.2
+    },
+    "SmolLM2-360M": {
+      "hf_id": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "params_m": 361.82,
+      "overall": 0.043333333333333335,
+      "ok": 13,
+      "n": 300,
+      "avg_tokens": 163.0,
+      "by_cat": {
+        "combinatorics": {
+          "ok": 4,
+          "n": 50,
+          "acc": 0.08
+        },
+        "fractions_exact": {
+          "ok": 1,
+          "n": 50,
+          "acc": 0.02
+        },
+        "linear_eq": {
+          "ok": 0,
+          "n": 50,
+          "acc": 0.0
+        },
+        "number_theory": {
+          "ok": 1,
+          "n": 50,
+          "acc": 0.02
+        },
+        "powers_roots_log": {
+          "ok": 7,
+          "n": 50,
+          "acc": 0.14
+        },
+        "ssa_multistep": {
+          "ok": 0,
+          "n": 50,
+          "acc": 0.0
+        }
+      },
+      "sec": 105.3
+    },
+    "Qwen2.5-0.5B": {
+      "hf_id": "Qwen/Qwen2.5-0.5B-Instruct",
+      "params_m": 494.03,
+      "overall": 0.57,
+      "ok": 171,
+      "n": 300,
+      "avg_tokens": 306.0,
+      "by_cat": {
+        "combinatorics": {
+          "ok": 23,
+          "n": 50,
+          "acc": 0.46
+        },
+        "fractions_exact": {
+          "ok": 0,
+          "n": 50,
+          "acc": 0.0
+        },
+        "linear_eq": {
+          "ok": 48,
+          "n": 50,
+          "acc": 0.96
+        },
+        "number_theory": {
+          "ok": 22,
+          "n": 50,
+          "acc": 0.44
+        },
+        "powers_roots_log": {
+          "ok": 40,
+          "n": 50,
+          "acc": 0.8
+        },
+        "ssa_multistep": {
+          "ok": 38,
+          "n": 50,
+          "acc": 0.76
+        }
+      },
+      "sec": 158.4
+    },
+    "Qwen2.5-1.5B": {
+      "hf_id": "Qwen/Qwen2.5-1.5B-Instruct",
+      "params_m": 1543.71,
+      "overall": 0.6266666666666667,
+      "ok": 188,
+      "n": 300,
+      "avg_tokens": 156.8,
+      "by_cat": {
+        "combinatorics": {
+          "ok": 29,
+          "n": 50,
+          "acc": 0.58
+        },
+        "fractions_exact": {
+          "ok": 0,
+          "n": 50,
+          "acc": 0.0
+        },
+        "linear_eq": {
+          "ok": 50,
+          "n": 50,
+          "acc": 1.0
+        },
+        "number_theory": {
+          "ok": 32,
+          "n": 50,
+          "acc": 0.64
+        },
+        "powers_roots_log": {
+          "ok": 50,
+          "n": 50,
+          "acc": 1.0
+        },
+        "ssa_multistep": {
+          "ok": 27,
+          "n": 50,
+          "acc": 0.54
+        }
+      },
+      "sec": 155.1
+    },
+    "Qwen2.5-Math-1.5B": {
+      "hf_id": "Qwen/Qwen2.5-Math-1.5B-Instruct",
+      "params_m": 1543.71,
+      "overall": 0.8233333333333334,
+      "ok": 247,
+      "n": 300,
+      "avg_tokens": 435.4,
+      "by_cat": {
+        "combinatorics": {
+          "ok": 48,
+          "n": 50,
+          "acc": 0.96
+        },
+        "fractions_exact": {
+          "ok": 0,
+          "n": 50,
+          "acc": 0.0
+        },
+        "linear_eq": {
+          "ok": 50,
+          "n": 50,
+          "acc": 1.0
+        },
+        "number_theory": {
+          "ok": 49,
+          "n": 50,
+          "acc": 0.98
+        },
+        "powers_roots_log": {
+          "ok": 50,
+          "n": 50,
+          "acc": 1.0
+        },
+        "ssa_multistep": {
+          "ok": 50,
+          "n": 50,
+          "acc": 1.0
+        }
+      },
+      "sec": 389.4
+    },
+    "AceMath-1.5B": {
+      "hf_id": "nvidia/AceMath-1.5B-Instruct",
+      "params_m": 1543.71,
+      "overall": 0.8166666666666667,
+      "ok": 245,
+      "n": 300,
+      "avg_tokens": 372.9,
+      "by_cat": {
+        "combinatorics": {
+          "ok": 47,
+          "n": 50,
+          "acc": 0.94
+        },
+        "fractions_exact": {
+          "ok": 0,
+          "n": 50,
+          "acc": 0.0
+        },
+        "linear_eq": {
+          "ok": 48,
+          "n": 50,
+          "acc": 0.96
+        },
+        "number_theory": {
+          "ok": 50,
+          "n": 50,
+          "acc": 1.0
+        },
+        "powers_roots_log": {
+          "ok": 50,
+          "n": 50,
+          "acc": 1.0
+        },
+        "ssa_multistep": {
+          "ok": 50,
+          "n": 50,
+          "acc": 1.0
+        }
+      },
+      "sec": 337.4
+    },
+    "Qwen3-0.6B": {
+      "hf_id": "Qwen/Qwen3-0.6B",
+      "params_m": 596.05,
+      "overall": 0.7766666666666666,
+      "ok": 233,
+      "n": 300,
+      "avg_tokens": 1431.6,
+      "by_cat": {
+        "combinatorics": {
+          "ok": 49,
+          "n": 50,
+          "acc": 0.98
+        },
+        "fractions_exact": {
+          "ok": 3,
+          "n": 50,
+          "acc": 0.06
+        },
+        "linear_eq": {
+          "ok": 49,
+          "n": 50,
+          "acc": 0.98
+        },
+        "number_theory": {
+          "ok": 39,
+          "n": 50,
+          "acc": 0.78
+        },
+        "powers_roots_log": {
+          "ok": 47,
+          "n": 50,
+          "acc": 0.94
+        },
+        "ssa_multistep": {
+          "ok": 46,
+          "n": 50,
+          "acc": 0.92
+        }
+      },
+      "sec": 2163.8
+    },
+    "Qwen3-1.7B": {
+      "hf_id": "Qwen/Qwen3-1.7B",
+      "params_m": 1720.57,
+      "overall": 0.66,
+      "ok": 198,
+      "n": 300,
+      "avg_tokens": 1512.7,
+      "by_cat": {
+        "combinatorics": {
+          "ok": 40,
+          "n": 50,
+          "acc": 0.8
+        },
+        "fractions_exact": {
+          "ok": 3,
+          "n": 50,
+          "acc": 0.06
+        },
+        "linear_eq": {
+          "ok": 50,
+          "n": 50,
+          "acc": 1.0
+        },
+        "number_theory": {
+          "ok": 34,
+          "n": 50,
+          "acc": 0.68
+        },
+        "powers_roots_log": {
+          "ok": 43,
+          "n": 50,
+          "acc": 0.86
+        },
+        "ssa_multistep": {
+          "ok": 28,
+          "n": 50,
+          "acc": 0.56
+        }
+      },
+      "sec": 2696.1
+    },
+    "DeepSeek-R1-1.5B": {
+      "hf_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+      "params_m": 1777.09,
+      "overall": 0.8,
+      "ok": 240,
+      "n": 300,
+      "avg_tokens": 462.1,
+      "by_cat": {
+        "combinatorics": {
+          "ok": 47,
+          "n": 50,
+          "acc": 0.94
+        },
+        "fractions_exact": {
+          "ok": 1,
+          "n": 50,
+          "acc": 0.02
+        },
+        "linear_eq": {
+          "ok": 49,
+          "n": 50,
+          "acc": 0.98
+        },
+        "number_theory": {
+          "ok": 46,
+          "n": 50,
+          "acc": 0.92
+        },
+        "powers_roots_log": {
+          "ok": 48,
+          "n": 50,
+          "acc": 0.96
+        },
+        "ssa_multistep": {
+          "ok": 49,
+          "n": 50,
+          "acc": 0.98
+        }
+      },
+      "sec": 453.0
+    },
+    "DeepScaleR-1.5B": {
+      "hf_id": "agentica-org/DeepScaleR-1.5B-Preview",
+      "params_m": 1777.09,
+      "overall": 0.8133333333333334,
+      "ok": 244,
+      "n": 300,
+      "avg_tokens": 1349.5,
+      "by_cat": {
+        "combinatorics": {
+          "ok": 48,
+          "n": 50,
+          "acc": 0.96
+        },
+        "fractions_exact": {
+          "ok": 4,
+          "n": 50,
+          "acc": 0.08
+        },
+        "linear_eq": {
+          "ok": 50,
+          "n": 50,
+          "acc": 1.0
+        },
+        "number_theory": {
+          "ok": 46,
+          "n": 50,
+          "acc": 0.92
+        },
+        "powers_roots_log": {
+          "ok": 47,
+          "n": 50,
+          "acc": 0.94
+        },
+        "ssa_multistep": {
+          "ok": 49,
+          "n": 50,
+          "acc": 0.98
+        }
+      },
+      "sec": 1453.9
+    },
+    "Nemotron-Reas-1.5B": {
+      "hf_id": "nvidia/Nemotron-Research-Reasoning-Qwen-1.5B",
+      "params_m": 1777.09,
+      "overall": 0.7133333333333334,
+      "ok": 214,
+      "n": 300,
+      "avg_tokens": 1524.3,
+      "by_cat": {
+        "combinatorics": {
+          "ok": 45,
+          "n": 50,
+          "acc": 0.9
+        },
+        "fractions_exact": {
+          "ok": 12,
+          "n": 50,
+          "acc": 0.24
+        },
+        "linear_eq": {
+          "ok": 48,
+          "n": 50,
+          "acc": 0.96
+        },
+        "number_theory": {
+          "ok": 39,
+          "n": 50,
+          "acc": 0.78
+        },
+        "powers_roots_log": {
+          "ok": 45,
+          "n": 50,
+          "acc": 0.9
+        },
+        "ssa_multistep": {
+          "ok": 25,
+          "n": 50,
+          "acc": 0.5
+        }
+      },
+      "sec": 1676.0
+    },
+    "VibeThinker-1.5B": {
+      "hf_id": "WeiboAI/VibeThinker-1.5B",
+      "params_m": 1543.71,
+      "overall": 0.7166666666666667,
+      "ok": 215,
+      "n": 300,
+      "avg_tokens": 1509.5,
+      "by_cat": {
+        "combinatorics": {
+          "ok": 42,
+          "n": 50,
+          "acc": 0.84
+        },
+        "fractions_exact": {
+          "ok": 4,
+          "n": 50,
+          "acc": 0.08
+        },
+        "linear_eq": {
+          "ok": 50,
+          "n": 50,
+          "acc": 1.0
+        },
+        "number_theory": {
+          "ok": 41,
+          "n": 50,
+          "acc": 0.82
+        },
+        "powers_roots_log": {
+          "ok": 43,
+          "n": 50,
+          "acc": 0.86
+        },
+        "ssa_multistep": {
+          "ok": 35,
+          "n": 50,
+          "acc": 0.7
+        }
+      },
+      "sec": 1958.0
+    },
+    "SmolLM3-3B": {
+      "hf_id": "HuggingFaceTB/SmolLM3-3B",
+      "params_m": 3075.1,
+      "overall": 0.7966666666666666,
+      "ok": 239,
+      "n": 300,
+      "avg_tokens": 1306.3,
+      "by_cat": {
+        "combinatorics": {
+          "ok": 48,
+          "n": 50,
+          "acc": 0.96
+        },
+        "fractions_exact": {
+          "ok": 1,
+          "n": 50,
+          "acc": 0.02
+        },
+        "linear_eq": {
+          "ok": 49,
+          "n": 50,
+          "acc": 0.98
+        },
+        "number_theory": {
+          "ok": 42,
+          "n": 50,
+          "acc": 0.84
+        },
+        "powers_roots_log": {
+          "ok": 50,
+          "n": 50,
+          "acc": 1.0
+        },
+        "ssa_multistep": {
+          "ok": 49,
+          "n": 50,
+          "acc": 0.98
+        }
+      },
+      "sec": 4273.8
+    }
+  },
+  "table3": {
+    "Qwen2.5-Math-1.5B": {
+      "hf_id": "Qwen/Qwen2.5-Math-1.5B-Instruct",
+      "params_m": 1543.71,
+      "aime_2024": {
+        "ok": 3,
+        "n": 30,
+        "acc": 0.1,
+        "avg_tokens": 1024.0
+      },
+      "aime_2025": {
+        "ok": 2,
+        "n": 30,
+        "acc": 0.06666666666666667,
+        "avg_tokens": 1024.0
+      },
+      "amc_2023": {
+        "ok": 36,
+        "n": 83,
+        "acc": 0.43373493975903615,
+        "avg_tokens": 1020.3
+      },
+      "math500_en": {
+        "ok": 61,
+        "n": 100,
+        "acc": 0.61,
+        "avg_tokens": 936.3
+      },
+      "math500_ru": {
+        "ok": 48,
+        "n": 100,
+        "acc": 0.48,
+        "avg_tokens": 906.6
+      },
+      "minervamath": {
+        "ok": 16,
+        "n": 100,
+        "acc": 0.16,
+        "avg_tokens": 1006.2
+      }
+    },
+    "AceMath-1.5B": {
+      "hf_id": "nvidia/AceMath-1.5B-Instruct",
+      "params_m": 1543.71,
+      "aime_2024": {
+        "ok": 3,
+        "n": 30,
+        "acc": 0.1,
+        "avg_tokens": 1024.0
+      },
+      "aime_2025": {
+        "ok": 4,
+        "n": 30,
+        "acc": 0.13333333333333333,
+        "avg_tokens": 1024.0
+      },
+      "amc_2023": {
+        "ok": 33,
+        "n": 83,
+        "acc": 0.39759036144578314,
+        "avg_tokens": 1024.0
+      },
+      "math500_en": {
+        "ok": 66,
+        "n": 100,
+        "acc": 0.66,
+        "avg_tokens": 992.8
+      },
+      "math500_ru": {
+        "ok": 59,
+        "n": 100,
+        "acc": 0.59,
+        "avg_tokens": 994.6
+      },
+      "minervamath": {
+        "ok": 22,
+        "n": 100,
+        "acc": 0.22,
+        "avg_tokens": 987.8
+      }
+    },
+    "Qwen3-0.6B": {
+      "hf_id": "Qwen/Qwen3-0.6B",
+      "params_m": 596.05,
+      "aime_2024": {
+        "ok": 1,
+        "n": 30,
+        "acc": 0.03333333333333333,
+        "avg_tokens": 1536.0
+      },
+      "aime_2025": {
+        "ok": 0,
+        "n": 30,
+        "acc": 0.0,
+        "avg_tokens": 1536.0
+      },
+      "amc_2023": {
+        "ok": 13,
+        "n": 83,
+        "acc": 0.1566265060240964,
+        "avg_tokens": 1536.0
+      },
+      "math500_en": {
+        "ok": 30,
+        "n": 100,
+        "acc": 0.3,
+        "avg_tokens": 1536.0
+      },
+      "math500_ru": {
+        "ok": 28,
+        "n": 100,
+        "acc": 0.28,
+        "avg_tokens": 1536.0
+      },
+      "minervamath": {
+        "ok": 8,
+        "n": 100,
+        "acc": 0.08,
+        "avg_tokens": 1536.0
+      }
+    },
+    "Qwen3-1.7B": {
+      "hf_id": "Qwen/Qwen3-1.7B",
+      "params_m": 1720.57,
+      "aime_2024": {
+        "ok": 1,
+        "n": 30,
+        "acc": 0.03333333333333333,
+        "avg_tokens": 1536.0
+      },
+      "aime_2025": {
+        "ok": 2,
+        "n": 30,
+        "acc": 0.06666666666666667,
+        "avg_tokens": 1536.0
+      },
+      "amc_2023": {
+        "ok": 10,
+        "n": 83,
+        "acc": 0.12048192771084337,
+        "avg_tokens": 1536.0
+      },
+      "math500_en": {
+        "ok": 23,
+        "n": 100,
+        "acc": 0.23,
+        "avg_tokens": 1536.0
+      },
+      "math500_ru": {
+        "ok": 30,
+        "n": 100,
+        "acc": 0.3,
+        "avg_tokens": 1536.0
+      },
+      "minervamath": {
+        "ok": 8,
+        "n": 100,
+        "acc": 0.08,
+        "avg_tokens": 1536.0
+      }
+    },
+    "DeepSeek-R1-1.5B": {
+      "hf_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+      "params_m": 1777.09,
+      "aime_2024": {
+        "ok": 1,
+        "n": 30,
+        "acc": 0.03333333333333333,
+        "avg_tokens": 1536.0
+      },
+      "aime_2025": {
+        "ok": 0,
+        "n": 30,
+        "acc": 0.0,
+        "avg_tokens": 1536.0
+      },
+      "amc_2023": {
+        "ok": 9,
+        "n": 83,
+        "acc": 0.10843373493975904,
+        "avg_tokens": 1536.0
+      },
+      "math500_en": {
+        "ok": 37,
+        "n": 100,
+        "acc": 0.37,
+        "avg_tokens": 1536.0
+      },
+      "math500_ru": {
+        "ok": 42,
+        "n": 100,
+        "acc": 0.42,
+        "avg_tokens": 1536.0
+      },
+      "minervamath": {
+        "ok": 11,
+        "n": 100,
+        "acc": 0.11,
+        "avg_tokens": 1536.0
+      }
+    },
+    "DeepScaleR-1.5B": {
+      "hf_id": "agentica-org/DeepScaleR-1.5B-Preview",
+      "params_m": 1777.09,
+      "aime_2024": {
+        "ok": 1,
+        "n": 30,
+        "acc": 0.03333333333333333,
+        "avg_tokens": 1536.0
+      },
+      "aime_2025": {
+        "ok": 0,
+        "n": 30,
+        "acc": 0.0,
+        "avg_tokens": 1536.0
+      },
+      "amc_2023": {
+        "ok": 13,
+        "n": 83,
+        "acc": 0.1566265060240964,
+        "avg_tokens": 1536.0
+      },
+      "math500_en": {
+        "ok": 44,
+        "n": 100,
+        "acc": 0.44,
+        "avg_tokens": 1536.0
+      },
+      "math500_ru": {
+        "ok": 41,
+        "n": 100,
+        "acc": 0.41,
+        "avg_tokens": 1536.0
+      },
+      "minervamath": {
+        "ok": 10,
+        "n": 100,
+        "acc": 0.1,
+        "avg_tokens": 1536.0
+      }
+    },
+    "Nemotron-Reas-1.5B": {
+      "hf_id": "nvidia/Nemotron-Research-Reasoning-Qwen-1.5B",
+      "params_m": 1777.09,
+      "aime_2024": {
+        "ok": 0,
+        "n": 30,
+        "acc": 0.0,
+        "avg_tokens": 1536.0
+      },
+      "aime_2025": {
+        "ok": 0,
+        "n": 30,
+        "acc": 0.0,
+        "avg_tokens": 1536.0
+      },
+      "amc_2023": {
+        "ok": 9,
+        "n": 83,
+        "acc": 0.10843373493975904,
+        "avg_tokens": 1536.0
+      },
+      "math500_en": {
+        "ok": 27,
+        "n": 100,
+        "acc": 0.27,
+        "avg_tokens": 1536.0
+      },
+      "math500_ru": {
+        "ok": 29,
+        "n": 100,
+        "acc": 0.29,
+        "avg_tokens": 1536.0
+      },
+      "minervamath": {
+        "ok": 9,
+        "n": 100,
+        "acc": 0.09,
+        "avg_tokens": 1536.0
+      }
+    },
+    "VibeThinker-1.5B": {
+      "hf_id": "WeiboAI/VibeThinker-1.5B",
+      "params_m": 1543.71,
+      "aime_2024": {
+        "ok": 0,
+        "n": 30,
+        "acc": 0.0,
+        "avg_tokens": 1536.0
+      },
+      "aime_2025": {
+        "ok": 0,
+        "n": 30,
+        "acc": 0.0,
+        "avg_tokens": 1536.0
+      },
+      "amc_2023": {
+        "ok": 10,
+        "n": 83,
+        "acc": 0.12048192771084337,
+        "avg_tokens": 1536.0
+      },
+      "math500_en": {
+        "ok": 27,
+        "n": 100,
+        "acc": 0.27,
+        "avg_tokens": 1536.0
+      },
+      "math500_ru": {
+        "ok": 32,
+        "n": 100,
+        "acc": 0.32,
+        "avg_tokens": 1536.0
+      },
+      "minervamath": {
+        "ok": 9,
+        "n": 100,
+        "acc": 0.09,
+        "avg_tokens": 1536.0
+      }
+    }
+  }
+}

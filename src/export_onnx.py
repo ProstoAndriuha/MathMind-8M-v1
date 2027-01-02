@@ -23,13 +23,15 @@ from src.train_sft import load_checkpoint
 
 
 class OnnxMathTransformer(nn.Module):
-    """ONNX-friendly KV-cached wrapper (prefill + decode + multi-token verify in one graph)."""
+    """ONNX-friendly KV-cached wrapper (supports v1 and v1.5 Super-Combo: paren_depth, pos_coupling, resformer)."""
 
     def __init__(self, model: MathTransformer) -> None:
         super().__init__()
         self.cfg = model.cfg
         self.tok_emb = model.tok_emb
         self.abacus_emb = model.abacus_emb
+        self.paren_emb = model.paren_emb
+        self.role_emb = model.role_emb
         self.blocks = model.blocks
         self.final_norm = model.final_norm
         self.lm_head = model.lm_head
@@ -46,6 +48,8 @@ class OnnxMathTransformer(nn.Module):
         abacus_pos: torch.Tensor,
         past_k: torch.Tensor,
         past_v: torch.Tensor,
+        paren_depth: torch.Tensor | None = None,
+        role_pos: torch.Tensor | None = None,
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         bsz, seq_len = input_ids.shape
         past_len = past_k.shape[3]
@@ -54,6 +58,10 @@ class OnnxMathTransformer(nn.Module):
         x = self.tok_emb(input_ids)
         if self.abacus_emb is not None:
             x = x + self.abacus_emb(abacus_pos)
+        if self.paren_emb is not None and paren_depth is not None:
+            x = x + self.paren_emb(paren_depth)
+        if self.role_emb is not None and role_pos is not None:
+            x = x + self.role_emb(role_pos)
 
         q_pos = past_len + torch.arange(seq_len, device=input_ids.device, dtype=torch.long)
         k_pos = torch.arange(total_len, device=input_ids.device, dtype=torch.long)
@@ -70,6 +78,7 @@ class OnnxMathTransformer(nn.Module):
         present_k_list: list[torch.Tensor] = []
         present_v_list: list[torch.Tensor] = []
         cache_idx = 0
+        v_first: torch.Tensor | None = None
 
         for _ in range(self.loops):
             for block in self.blocks:
@@ -81,6 +90,13 @@ class OnnxMathTransformer(nn.Module):
                 q = block.attn.q_norm(q).transpose(1, 2)
                 k = block.attn.k_norm(k).transpose(1, 2)
                 v = v.transpose(1, 2)
+                v_raw = v
+
+                if self.cfg.use_resformer and v_first is not None:
+                    alpha = torch.sigmoid(block.attn.v_res_alpha).type_as(v)
+                    v = (1.0 - alpha) * v + alpha * v_first
+                if v_first is None and self.cfg.use_resformer:
+                    v_first = v_raw
 
                 if cos is not None and sin is not None:
                     d2 = self.head_dim // 2
@@ -109,6 +125,44 @@ class OnnxMathTransformer(nn.Module):
         present_k = torch.stack(present_k_list, dim=0)
         present_v = torch.stack(present_v_list, dim=0)
         return logits, present_k, present_v
+
+
+def compute_paren_depth_np(
+    token_ids: list[int],
+    lparen_id: int,
+    rparen_id: int,
+    prev_depth: int = 0,
+) -> tuple[np.ndarray, int]:
+    """Compute parenthesis nesting depth [0..16] for a sequence chunk."""
+    out = np.zeros((1, len(token_ids)), dtype=np.int64)
+    d = prev_depth
+    for i, tid in enumerate(token_ids):
+        if tid == lparen_id:
+            d += 1
+        elif tid == rparen_id:
+            d -= 1
+        d_clamped = max(0, min(16, d))
+        out[0, i] = d_clamped
+        d = d_clamped
+    return out, d
+
+
+def compute_role_pos_np(
+    token_ids: list[int],
+    step_id: int,
+    eq_id: int,
+    prev_role: int = 0,
+) -> tuple[np.ndarray, int]:
+    """Compute Cross-Operand Position Coupling role [0..3] for a sequence chunk."""
+    out = np.zeros((1, len(token_ids)), dtype=np.int64)
+    role = prev_role
+    for i, tid in enumerate(token_ids):
+        if tid == step_id:
+            role = 1
+        elif tid == eq_id and role > 0:
+            role = min(3, role + 1)
+        out[0, i] = role
+    return out, role
 
 
 def compute_abacus_np(
@@ -140,10 +194,17 @@ def generate_onnx(
     head_dim: int,
     digit_token_ids: tuple[int, ...] = tuple(range(7, 17)),
     abacus_max_pos: int = 64,
+    lparen_id: int = 64,
+    rparen_id: int = 65,
+    step_id: int = 5,
+    eq_id: int = 63,
     max_new_tokens: int = 1024,
 ) -> tuple[list[int], float]:
     """Greedy KV-cached generation via ONNX Runtime (CPU/edge)."""
     digit_ids = set(digit_token_ids)
+    input_names = {inp.name for inp in session.get_inputs()}
+    need_pd = "paren_depth" in input_names
+    need_rp = "role_pos" in input_names
     prompt_ids = tok.encode(tok.format_prompt(expr))
     t0 = time.perf_counter()
 
@@ -152,7 +213,17 @@ def generate_onnx(
     pk = np.zeros((n_eff_layers, 1, n_heads, 0, head_dim), dtype=np.float32)
     pv = np.zeros((n_eff_layers, 1, n_heads, 0, head_dim), dtype=np.float32)
 
-    logits, pk, pv = session.run(None, {"input_ids": ids_arr, "abacus_pos": ab_arr, "past_k": pk, "past_v": pv})
+    feeds: dict[str, np.ndarray] = {"input_ids": ids_arr, "abacus_pos": ab_arr, "past_k": pk, "past_v": pv}
+    prev_depth = 0
+    prev_role = 0
+    if need_pd:
+        pd_arr, prev_depth = compute_paren_depth_np(prompt_ids, lparen_id, rparen_id, prev_depth=0)
+        feeds["paren_depth"] = pd_arr
+    if need_rp:
+        rp_arr, prev_role = compute_role_pos_np(prompt_ids, step_id, eq_id, prev_role=0)
+        feeds["role_pos"] = rp_arr
+
+    logits, pk, pv = session.run(None, feeds)
     next_logits = logits[0, -1].copy()
     next_logits[tok.pad_id] = -1e9
     next_tid = int(np.argmax(next_logits))
@@ -161,7 +232,14 @@ def generate_onnx(
     while next_tid != tok.eos_id and len(out_ids) < max_new_tokens:
         ids_arr = np.array([[next_tid]], dtype=np.int64)
         ab_arr, run = compute_abacus_np([next_tid], digit_ids, abacus_max_pos, prev_run=run)
-        logits, pk, pv = session.run(None, {"input_ids": ids_arr, "abacus_pos": ab_arr, "past_k": pk, "past_v": pv})
+        feeds = {"input_ids": ids_arr, "abacus_pos": ab_arr, "past_k": pk, "past_v": pv}
+        if need_pd:
+            pd_arr, prev_depth = compute_paren_depth_np([next_tid], lparen_id, rparen_id, prev_depth=prev_depth)
+            feeds["paren_depth"] = pd_arr
+        if need_rp:
+            rp_arr, prev_role = compute_role_pos_np([next_tid], step_id, eq_id, prev_role=prev_role)
+            feeds["role_pos"] = rp_arr
+        logits, pk, pv = session.run(None, feeds)
         next_logits = logits[0, -1].copy()
         next_logits[tok.pad_id] = -1e9
         next_tid = int(np.argmax(next_logits))
@@ -195,6 +273,25 @@ def export_checkpoint(
     dummy_pk = torch.zeros((n_eff, 1, n_heads, 4, head_dim), dtype=torch.float32)
     dummy_pv = torch.zeros((n_eff, 1, n_heads, 4, head_dim), dtype=torch.float32)
 
+    export_inputs: list[torch.Tensor] = [dummy_ids, dummy_ab, dummy_pk, dummy_pv]
+    input_names = ["input_ids", "abacus_pos", "past_k", "past_v"]
+    dynamic_axes: dict[str, dict[int, str]] = {
+        "input_ids": {0: "batch", 1: "seq_len"},
+        "abacus_pos": {0: "batch", 1: "seq_len"},
+        "past_k": {1: "batch", 3: "past_len"},
+        "past_v": {1: "batch", 3: "past_len"},
+        "logits": {0: "batch", 1: "seq_len"},
+        "present_k": {1: "batch", 3: "total_len"},
+        "present_v": {1: "batch", 3: "total_len"},
+    }
+    if cfg.use_paren_depth or cfg.use_pos_coupling:
+        dummy_pd = torch.zeros_like(dummy_ids)
+        dummy_rp = torch.zeros_like(dummy_ids)
+        export_inputs.extend([dummy_pd, dummy_rp])
+        input_names.extend(["paren_depth", "role_pos"])
+        dynamic_axes["paren_depth"] = {0: "batch", 1: "seq_len"}
+        dynamic_axes["role_pos"] = {0: "batch", 1: "seq_len"}
+
     stem = ckpt_path.stem
     fp32_path = out_dir / f"{stem}_fp32.onnx"
     int8_path = out_dir / f"{stem}_int8.onnx"
@@ -202,19 +299,11 @@ def export_checkpoint(
     with torch.no_grad():
         torch.onnx.export(
             wrapper,
-            (dummy_ids, dummy_ab, dummy_pk, dummy_pv),
+            tuple(export_inputs),
             str(fp32_path),
-            input_names=["input_ids", "abacus_pos", "past_k", "past_v"],
+            input_names=input_names,
             output_names=["logits", "present_k", "present_v"],
-            dynamic_axes={
-                "input_ids": {0: "batch", 1: "seq_len"},
-                "abacus_pos": {0: "batch", 1: "seq_len"},
-                "past_k": {1: "batch", 3: "past_len"},
-                "past_v": {1: "batch", 3: "past_len"},
-                "logits": {0: "batch", 1: "seq_len"},
-                "present_k": {1: "batch", 3: "total_len"},
-                "present_v": {1: "batch", 3: "total_len"},
-            },
+            dynamic_axes=dynamic_axes,
             opset_version=opset,
             do_constant_folding=True,
             dynamo=False,

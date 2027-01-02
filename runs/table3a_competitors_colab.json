@@ -1,0 +1,196 @@
+{
+  "SmolLM2-360M": {
+    "gsm8k_300": {
+      "ok": 35,
+      "n": 300,
+      "acc": 0.1167
+    },
+    "svamp_300": {
+      "ok": 58,
+      "n": 300,
+      "acc": 0.1933
+    },
+    "mgsm_ru_250": {
+      "ok": 3,
+      "n": 250,
+      "acc": 0.012
+    }
+  },
+  "Qwen2.5-0.5B": {
+    "gsm8k_300": {
+      "ok": 132,
+      "n": 300,
+      "acc": 0.44
+    },
+    "svamp_300": {
+      "ok": 169,
+      "n": 300,
+      "acc": 0.5633
+    },
+    "mgsm_ru_250": {
+      "ok": 50,
+      "n": 250,
+      "acc": 0.2
+    }
+  },
+  "Qwen2.5-1.5B": {
+    "gsm8k_300": {
+      "ok": 219,
+      "n": 300,
+      "acc": 0.73
+    },
+    "svamp_300": {
+      "ok": 249,
+      "n": 300,
+      "acc": 0.83
+    },
+    "mgsm_ru_250": {
+      "ok": 126,
+      "n": 250,
+      "acc": 0.504
+    }
+  },
+  "Qwen2.5-Math-1.5B": {
+    "gsm8k_300": {
+      "ok": 258,
+      "n": 300,
+      "acc": 0.86
+    },
+    "svamp_300": {
+      "ok": 275,
+      "n": 300,
+      "acc": 0.9167
+    },
+    "mgsm_ru_250": {
+      "ok": 57,
+      "n": 250,
+      "acc": 0.228
+    }
+  },
+  "AceMath-1.5B": {
+    "gsm8k_300": {
+      "ok": 264,
+      "n": 300,
+      "acc": 0.88
+    },
+    "svamp_300": {
+      "ok": 277,
+      "n": 300,
+      "acc": 0.9233
+    },
+    "mgsm_ru_250": {
+      "ok": 151,
+      "n": 250,
+      "acc": 0.604
+    }
+  },
+  "Qwen3-0.6B": {
+    "gsm8k_300": {
+      "ok": 158,
+      "n": 300,
+      "acc": 0.5267
+    },
+    "svamp_300": {
+      "ok": 214,
+      "n": 300,
+      "acc": 0.7133
+    },
+    "mgsm_ru_250": {
+      "ok": 128,
+      "n": 250,
+      "acc": 0.512
+    }
+  },
+  "Qwen3-1.7B": {
+    "hf_id": "Qwen/Qwen3-1.7B",
+    "mode": "reasoning",
+    "gsm8k_300": {
+      "ok": 110,
+      "n": 300,
+      "acc": 0.3667,
+      "avg_tok": 1024.0
+    },
+    "svamp_300": {
+      "ok": 177,
+      "n": 300,
+      "acc": 0.59,
+      "avg_tok": 1024.0
+    },
+    "mgsm_ru_250": {
+      "ok": 113,
+      "n": 250,
+      "acc": 0.452,
+      "avg_tok": 1024.0
+    },
+    "sec": 4035.3
+  },
+  "DeepSeek-R1-1.5B": {
+    "hf_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+    "mode": "reasoning",
+    "gsm8k_300": {
+      "ok": 224,
+      "n": 300,
+      "acc": 0.7467,
+      "avg_tok": 745.7
+    },
+    "svamp_300": {
+      "ok": 247,
+      "n": 300,
+      "acc": 0.8233,
+      "avg_tok": 461.0
+    },
+    "mgsm_ru_250": {
+      "ok": 123,
+      "n": 250,
+      "acc": 0.492,
+      "avg_tok": 996.7
+    },
+    "sec": 1770.6
+  },
+  "DeepScaleR-1.5B": {
+    "hf_id": "agentica-org/DeepScaleR-1.5B-Preview",
+    "mode": "reasoning",
+    "gsm8k_300": {
+      "ok": 165,
+      "n": 300,
+      "acc": 0.55,
+      "avg_tok": 1024.0
+    },
+    "svamp_300": {
+      "ok": 226,
+      "n": 300,
+      "acc": 0.7533,
+      "avg_tok": 1024.0
+    },
+    "mgsm_ru_250": {
+      "ok": 117,
+      "n": 250,
+      "acc": 0.468,
+      "avg_tok": 1024.0
+    },
+    "sec": 2682.3
+  },
+  "Nemotron-Reas-1.5B": {
+    "hf_id": "nvidia/Nemotron-Research-Reasoning-Qwen-1.5B",
+    "mode": "reasoning",
+    "gsm8k_300": {
+      "ok": 72,
+      "n": 300,
+      "acc": 0.24,
+      "avg_tok": 1024.0
+    },
+    "svamp_300": {
+      "ok": 136,
+      "n": 300,
+      "acc": 0.4533,
+      "avg_tok": 1024.0
+    },
+    "mgsm_ru_250": {
+      "ok": 70,
+      "n": 250,
+      "acc": 0.28,
+      "avg_tok": 1024.0
+    },
+    "sec": 3050.8
+  }
+}

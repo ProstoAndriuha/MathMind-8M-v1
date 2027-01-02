@@ -1,10 +1,50 @@
 # MathMind — Progress & Handoff
 
+## Active Execution Bar (`MathMind 1.5` + `Translator Qwen3-0.6B`)
+> **Если пользователь пишет «делаем mathmind 1.5» — начинай строго с первого незавершённого шага `[ ]` ниже (см. детали в `PLAN_MATH_TRANSLATOR.md` и секции `### MathMind v1.5` в этом файле).**
+
+`[███████░░░] 6/8 Done`
+
+1. `[x]` **`MathMind-8M-v1` релиз (`runs/soup_v5.pt`, `8.04 MB` INT8 ONNX, `91.5%` standard)**
+2. `[x]` **Общий контракт `IR v0.1` (`src/ir_v01.py` + `tests/test_ir_v01.py`, `35 passed`)** — `t0..t31`, `canonicalize_ir`, `-2^2 == -4`, лимит степени, `timeout=0.25s`, `MISSING_DATA`/`CONFLICT_DATA: <slot>`, `ineq/log/integrate/simplify/factor`, `IR_GBNF` / `IR_LARK` (синхронизированы опциональные пробелы вокруг операторов).
+3. `[x]` **`Translator` пилот (`src/translator_pilot.py` + `tests/test_translator_pilot.py`, `runs/translator_pilot_report.json`)** — 300 `dev` (150 EN + 150 RU) + 200 запечатанных `sealed_test` (`data/pilot/sealed_test.sha256`), `0` parse errors, `0` пересечений деконтаминации (`exact/8-gram/IR-hash`); покрытие `calculator-annotations → SSA`: **`92.7%` `dev` (EN `92.7%`, RU `92.7%`)** и **`89.0%` `sealed_test` (EN `90.0%`, RU `88.0%`)**, проценты `93.5%`, дроби `95.8%`, среднее `3.45` рег. (макс `7`), остаток: `17` неполных `<<...>>` + `5` прозовой алгебры (`eq:/solve(x)`).
+4. `[x]` **`Translator` (`Qwen3-0.6B` + `Qwen3-1.7B`, Apache 2.0) → `SymPy`** — `0.6B` baseline `18.0%` → `0.6B` v2 Distill: `dev 58.7%`, `SVAMP 73.3%`, `sealed 51.5%` → **`Qwen3-1.7B` v1 Soup (`0.5*distill + 0.5*grpo`, `/vol/translator_qwen3_1_7b_soup_best`)**: `SVAMP 87.0%`, `dev 69.3%` (`EN 80.0%`), `sealed SC@4 67.0%` (`EN 73.0%, RU 61.0%`) → RU-дистилляция **`Qwen/Qwen3-32B-FP8`** (`runs/translator_ru_distill_32b_report.json`): **`7 097 / 8 560` (`82.91%`, `605s`)** → **`Qwen3-1.7B` v2 SFT (`EN 4B + RU 32B ×2`, `/vol/translator_qwen3_1_7b_v2_32bru_best`, `runs/translator_1_7b_v2_32bru_report.json`)**: `dev 71.3%` (`EN 79.3%, RU 63.3%, parse 100%`), `sealed SC@4 67.5%` (`RU 64.0%`) → **`Qwen3-1.7B` v2 Dr. GRPO (`/vol/translator_qwen3_1_7b_v2_grpo_best`, `runs/translator_1_7b_v2_grpo_report.json`, NEW BEST)**: **`dev 72.7%` (`EN 81.3%, RU 64.0%, parse 100%`)**, **`sealed greedy 65.0%` (`EN 71.0%, RU 59.0%`)**, **`sealed SC@4 69.5%` (`EN 76.0%, RU 63.0%, parse 99.5%`)**, `SVAMP 84.3%`.
+5. `[x]` **`MathMind-8M-v1.5` (`Stage A → A+ → A2 → Stage B`)** — `src/v15_ssa.py`, `src/modal_v15_train.py`, `src/modal_v15_grpo.py`, `src/eval_v15_onnx.py`, `src/bench_v15_vs_v1.py`; `8.09M` params (`10L×2, d=256, 4H, NoPE, Abacus, LSB-first, vocab=73`):
+   - **`Stage B` (`runs/mathmind_8m_v15_stage_b.pt`, шаг `5000`, чистый SFT без RL, `runs/bench_v15_b_vs_v1.json`)** — добавлены точные дроби `p/q` (`:gcd->`), `round_hundreds_percent`, `ast_hard_long_b (max_ops=16)`, восстановлен `leading_zero_ghosting (12%)`:
+     - **`v1_5split (n=200)`**: **`98.5%`** (`197/200`, `id=100%`, `ood_long=100%`; пик на шаге `7000`: **`100.0%`**) vs `v1 91.0%` (**+7.5 п.п.**).
+     - **`7-split IQ greedy (n=350)`**: **`base-5 74.0%`** vs `v1 57.2%` (**+16.8 п.п.**), **`all-7 56.6%`** vs `v1 44.0%` (**+12.6 п.п.**) — `ops_10_14 68% (+14)`, `ops_15_20 16% (=v1)`, `extreme_mix 64% (+44, ×3.2)`, `hard_div_only 94% (+26)`, `stress_all_neg 94% (+10)`, `digits_9_10 10% (+4)`, `digits_6_8 50%`.
+     - **`Stage B` INT8 ONNX (`8.16 MB`, `runs/v15_stage_b_onnx_eval.json`)**: **`335/350 (95.7%)`** за `28.0s` CPU (`leading_zero_ghosting 36% → 90.0%`, `zero_quotient_div 100%`, `sign_binding 100%`, `high_live_range 100%`, `asymmetric_alignment 100%`); `stage_b100`: `round_hundreds_percent 100%`, `rational_fractions 86%`.
+   - **`Stage B Dr. GRPO` (`runs/mathmind_8m_v15_stage_b_grpo.pt`, `src/modal_v15_grpo.py`, `runs/v15_stage_b_grpo_eval.json`, NEW BEST шаг `50`, `score=92.59%` vs `91.24%`)**: **`v1_5split 99.0%` (`198/200`)**, **`stage_b100 94.0%`** (`rational_fractions 88%`, `round_hundreds_percent 100%`), **`hard_dev 82.5%`** (`d68 60% → 72%`, `o1014 90%`, `bdiv 85%`), `edge350 94.9%` (`lzg 88%`).
+   - **Локальный полный срез `Stage B Dr. GRPO` (`src/bench_v15_final.py`, `runs/bench_v15_stage_b_grpo_full.json`)**: **`7-split IQ 83.33%`** (`125/150`: `stress_all_neg 96.7%`, `hard_div_only 93.3%`, `ops_10_14 80.0%`, `digits_6_8 73.3%`, `extreme_mix 73.3%`), **`MathIQ-225 92.0%`** (`207/225`, **`equiv_3of3 84.0%`**, `zero_quotient_div 86.7%` vs `v1 10.0%`), **`edge 99.33%`** (`149/150`), `stage_b 95.0%` (`38/40`).
+   - **FINAL CHAMPION **`MathMind-8M-v1.5 Super-Combo MTP-Polished Same-Basin Soup`** (`7.17M`, `7.4 MB` ONNX INT8, `runs/mathmind_8m_v15_final/mathmind_8m_v15.pt`, `runs/mathmind_8m_v15_final/onnx/mathmind_8m_v15_int8.onnx` `top1_match=100%`, `runs/mathmind_8m_v15_final/bench_final_full.json`)**:
+     - Получен из Kaggle v2 `seed42/sft_best.pt` (`--use-mtp`, `8000` шагов) -> `polish_v15_super.py` (`600` шагов) -> **Same-Basin Soup `0.65/0.35`** (отброшены 2 ключа `mtp_*` -> чистые `7,169,028` params).
+     - **`v1_5split`:** **`99.50%`** (`199/200`) — **`#1` наравне с `Nemotron-Reas-1.5B` (`99.5%`, в `209×` больше!)**.
+     - **`edge350`:** **`98.40%`** (`246/250`, **`leading_zero_ghosting 94.0%`**, `high_live_range 100%`, `asymmetric_alignment 100%`, `zero_quotient_div 100%`) — абсолютный рекорд (`+10.8 п.п.` vs pre-MTP `87.6%`).
+     - **`stage_b100`:** **`95.00%`** (`38/40`, `round_hundreds_percent 100%`).
+     - **`MathIQ-225`:** **`96.44%`** (`217/225`, `equiv_3of3=88.0%`) — **`#2`**, обходит `AceMath-1.5B` (`94.0%`), `Qwen3-1.7B` (`93.4%`), `VibeThinker-1.5B` (`91.8%`), `SmolLM3-3B` (`89.8%`), `DeepSeek-R1-1.5B` (`73.3%`).
+     - **`Wave 2 + Wave 4`:** **`95.00%`** (`475/500`), **`7-split IQ (base-5)`:** **`84.00%`** (`210/250`), **`Counterfactual faithfulness`:** **`100.0%`** (`50/50`).
+     - Доп. эксперименты (`src/exp_v15_postmerge.py`): `Self-PRM + CRC` (`AUROC 0.9069` на базе `93.05%`, быстрый путь `98.41%` на `65.6%` задач); `ACT` early-exit (`loops 1..3 = 0%`, `loop 4 = 11–13%`, `loop 5 = 98.5%` — доказано, что все 5 циклов реально работают); `Wave 5` (`lcm/comb/diff`) отложен на v1.6 (требует словарь `78 -> 82`).
+   - **Предыдущий локальный лучший (`runs/v15_super_polished/super_combo_polished_qat.pt`, `7.17M`, `runs/bench_v15_super_polished_full.json`)**: `v1_5split 99.00%`, `MathIQ-225 96.44%` (`equiv_3of3 96.0%`), `7-split IQ 86.80%`, `Wave 2+4 95.00%`, `edge350 87.6%` (`lzg 42%`).
+6. `[x]` **Интеграция `Translator → executor → MathMind v1.5` (`src/e2e_v15.py` `--allow-rational`, `runs/e2e_v15_b_{dev,svamp,sealed}.json` на `Stage B` INT8 ONNX + `Translator v1 Soup`)**:
+   - **`dev (n=300)`**: покрытие **`97.6%`** (`203/208`, `UNSUPPORTED: 54 → 5`), чистый `E2E MathMind` `49.3% →` **`61.0%`** (**+11.7 п.п.**), на eligible `90.2%`, `96.7 ms` CPU.
+   - **`SVAMP (n=300)`**: покрытие **`99.2%`** (`259/261`, `UNSUPPORTED=2`), чистый `E2E MathMind` **`85.7%`**, на eligible **`99.2%`** (`257/259`, `2` `CORE_ERR`), `31.9 ms` CPU.
+   - **`sealed (n=200)`**: покрытие **`96.8%`** (`120/124`, `UNSUPPORTED: 35 → 4`), чистый `E2E MathMind` `42.5% →` **`55.5%`** (**+13.0 п.п.**), на eligible `92.5%`, `97.5 ms` CPU.
+7. `[ ]` **← СЛЕДУЮЩИЙ ШАГ (в новом чате): Прогнать `7-split IQ` + финальный E2E на `Stage B Dr. GRPO` (`runs/mathmind_8m_v15_stage_b_grpo.pt` + `runs/translator_v2_soup_preds/` / `v2_grpo_best`) → новые RU-датасеты → Step 8 (`MATH-500`, `AIME 2024`, конкуренты)**:
+   - Завершены на Modal `H100`:
+     - **`MathMind-8M-v1.5 Stage B Dr. GRPO`** → `runs/mathmind_8m_v15_stage_b_grpo.pt` (`score=92.59%`, `v1=99.0%`, `d68=72%`, `sb100=94.0%`).
+     - **`Translator v2 Dr. GRPO`** (основной релизный, сильнее `Soup`: `dev 72.7%`, `sealed SC@4 69.5%`) + **`Translator v2 Soup`** (`runs/translator_1_7b_v2_soup_report.json`: `dev 72.0%`, `sealed SC@4 68.0%`, предсказания в `runs/translator_v2_soup_preds/`).
+   - **Собственный датасет `MathMind IR v0.2` (`src/build_hf_ir_dataset_v2.py` → `data/hf_ir_v02/`, чистый MIT, 0 чужих задач)** — 100% SymPy/IR-верифицированные EN/RU задачи (`train`/`validation`/`test` в Parquet+JSONL + HF `README.md`), bottom-up AST → EN/RU, структурированный `<plan>` (`entities:` / `unused:` / `ask:`), ~35% `GSM-NoOp` шум, ~16% честных отказов (`MISSING_DATA`/`CONFLICT_DATA`/`UNSUPPORTED`), целевые многошаговые категории (`tiered_rate`, `state_tracking`, `reverse_chain`, `unit_profit`, `eq_balance`, `chain_rates`, `round_trip_time`, `group_split`), деконтаминация по всем 5 holdout-наборам.
+   - **Новые RU-датасеты** (для дистилляции через **локальный `Qwen4-35B-A3B` (~67 tok/s, Apache 2.0, без облака/API)** с `SymPy`-фильтром -> `Translator v3` на `Qwen3-1.7B` / `Qwen3-4B`, цель `85–92%+` EN/RU): `juletxara/mgsm` (RU, 250), `evilfreelancer/MATH-500-Russian`, `Vikhrmodels/russian_math` (олимпиады по классам), `MrDomirr/math-reasoning-ru-en`, `Vikhrmodels/sdamgia`, `Karifannaa/EGE_Math_Solutions_Assessment_Benchmark`.
+   - **Step 8 бенчмарк-таблица**: `v1_5split`, `7-split IQ`, `GSM8K (EN/RU)`, `MGSM-RU`, `SVAMP`, `MATH-500 (EN/RU)`, `AIME 2024` — сравнить с `LFM2-350M-Math`, `MathSupra-85M-SFT`, `DeepScaleR-1.5B`, `yashmarathe/MathMind`.
+8. `[ ]` **Релиз `v1.5` + `Translator`** (включая сравнение с `LFM2-350M-Math` и `ZR1-1.5B`).
+
+---
+
 ## Environment
 - Path: `/home/prostolinux/Проекты/ai`
 - Venv: `.venv/bin/python` (`Python 3.12.16`, `torch 2.16.0+cu132`, `triton 3.9.0`, `transformers 5.27.1`, `pytest 9.2.0`)
 - GPU: `NVIDIA GeForce RTX 4060 Laptop GPU` (8188 MiB, `bf16` supported)
-- Tests: `.venv/bin/pytest -q` → **7 passed**
+- Tests: `.venv/bin/pytest -q` → **35 passed**
 
 ## Saved Checkpoints (`runs/`)
 1. `runs/sft_v1.pt` / `runs/rl_v1_drgrpo.pt` — **6.45M params** (`8L, d=256, 4H, 1-3 ops, 1-3 digits`), `reverse_digits + Abacus + Muon`, SFT 5000 steps (6m) + RLVR `drgrpo` 200 steps (3m).
@@ -192,7 +232,7 @@ All JSON reports: `runs/iq_v2_rl.json`, `runs/iq_v3_rl.json`, `runs/iq_v4_sft.js
     - *Phase 3 (Multi-Step Composition):* SSA/DAG traces across all domains + `SymPy` verification.
   - **Online Learning Progress / `PLR` Curriculum:** allocate training steps dynamically to domains/lengths in the `30–80%` accuracy frontier.
   - **Exposure bias fix** (scheduled sampling / DPO pairs: valid step vs own common typo) + **Length-jitter / padding augmentation** for `NoPE + Abacus`.
-  - **RLVR with Invariant Rewards:** Dr. GRPO + step-credit over `SymPy`, rewarding `3/3` structural equivalence invariance and algebraic shortcuts.
+  - **RLVR with Invariant Rewards:** Dr. GRPO + step-credit over `SymPy`, rewarding `3/3` structural equivalence invariance and algebraic shortcuts. **Anti-reward-hacking:** apply `FaithRL` (penalize unfaithful/wrong intermediate steps even when the final answer matches) + `PROGRS` (outcome-conditioned PRM centering) + `RLCM` (margin-enhanced process reward widening confidence gap between correct and wrong steps) + **`MDL / Parsimony Penalty`** (positive `step-credit` only for steps that reduce AST nodes or mandatory `r < d -> 0`; negative reward for no-op steps like `t_k = t_{k-1} + 0`).
 - **Borrowed Best Practices from SOTA Math Models (adapted to `8M` on 1× RTX 4060):**
   - *From `Nemotron-Reas-1.5B` (NVIDIA ProRL / BroRL):* **Reference Policy Reset** (reset `ref_model` + optimizer moments periodically for prolonged RL), **DAPO Clip-Higher** (`eps_low=0.2, eps_high=0.28`) + **entropy-collapse mitigation**, and wider rollout breadth on hard frontiers.
   - *From `DeepScaleR-1.5B`:* **Iterative RL context scaling** (`max_gen_len: 512 → 1024 → 2048` in stages — faster & stops rambling) + mild **correct-length efficiency shaping** (reward shorter correct traces).
@@ -208,17 +248,19 @@ All JSON reports: `runs/iq_v2_rl.json`, `runs/iq_v3_rl.json`, `runs/iq_v4_sft.js
   - **Orthogonal SFT + Cross-Axis RL (`Skill Composition`):** train isolated axes in SFT (deep nesting w/ small nums, long digits w/ 1–2 ops, pure invariants), then combine axes for the first time in Dr. GRPO RL.
   - **Latent Alignment on Equivalent Expressions:** mild `cosine`/`MSE` pull on pre-`<ans>` hidden states of equivalent pairs (`a*(b+c)` vs `a*b+a*c`) to push `equiv_invariance (3/3)` toward `95%+`.
   - **Inverse / Missing-Operand Synthesis (`10–15%` SFT):** `14 + ? * 3 = 35`, `50 [?] 12 = 38` for reversible operator mastery (bridges straight into linear equations).
-  - **Casting-out-nines (`mod 9` checksum) inside `<check>`:** ultra-cheap self-verification catching ~89% of carry/digit typos in `+ - *`.
-  - **Calibrated `Self-PRM` (`ECE`) + `System 1 → System 2` Routing:** fast single-pass greedy when confident, auto-trigger `BoK4 + <check>` only when entropy or PRM flags risk.
+  - **Casting-out-nines (`mod 9` checksum) + parity/last-digit micro-certificate inside `<check>`:** ultra-cheap self-verification catching ~89% of carry/digit typos in `+ - *` (with `<fix>` recovery inside the trace).
+  - **Token-Level Entropy Spikes (zero-param runtime guard):** monitor logit entropy on the first 1–2 digits of each SSA node `t_k`; on a spike, roll back only that node and trigger local `<check>` recomputation instead of restarting the full trace.
+  - **Calibrated `Self-PRM` (`Quantile Regression` + `CRC`) + `System 1 → System 2` (`IAS`):** remap raw PRM logits via quantile regression + Conformal Risk Control (Park et al., 2025, *"Know What You Don't Know"*) to remove overconfidence, then route single-pass greedy vs `BoK4 + <check>` vs `<uncertain>` using mathematically bounded thresholds. *(R&D-only: `ProcessLID`, ICLR 2026, training-free LID step scoring.)*
   - **Honest Refusal (`<div0>` / `<uncertain>`):** detect hidden zero division `1 / (15 - 3*5)` and unsolvable inputs instead of hallucinating.
   - **Input Robustness & Step Internalization:** dirty syntax (`2(3+4)`, `--5`, `× ÷ : ^`, `(((a)))`), self-healing wrong prefixes, and folding trivial 1–2 digit ops while keeping full scratchpad for 4+ digits.
-  - **QAT INT8 (`~8 MB`, zero quant drop):** keep `QAT INT8` / optional `INT4` ablation *(skip `1.58-bit` ternary — too brittle for exact carry math)*.
+  - **QAT INT8 (`~8 MB`, zero quant drop):** keep `QAT INT8` / optional `INT4` ablation *(skip `1.58-bit` ternary — too brittle for exact carry math; keep `SPACE` activation subspace steering only as post-release R&D ablation)*.
 - **Execution Gate (Feature Freeze — build in 3 stages so features don't fight):**
   - *Tokenizer hygiene:* strict single-digit (`0–9`) + single-token SSA registers (`t0..t31`).
   - *Stage A (Structure):* `SSA/DAG` + `r < d -> 0` + `Cross-Operand Position Coupling` + `Paren-Depth` + `Deep Supervision`.
   - *Stage B (IQ & Composition):* `Logic-First` + `Skill Composition` + `Latent Alignment` + inverse problems + `Rewrite-before-Eval` + `Dr. GRPO` (`ProRL`/`DeepScaleR`).
   - *Stage C (Prod & Speed):* `Self-PRM` calibration (`ECE`) + `System 1 → 2` + step internalization + `QAT INT8` + split loop-step ONNX session for `ACT`.
-  - *New evals:* `Intermediate Blowup` (`99999*99998 - 99999*99997 = 99999`) in `MathIQ-Bench` + end-to-end `Translator LLM → MathMind` (`GSM8K`/`SVAMP`, reported separately).
+  - *New evals:* `Intermediate Blowup` (`99999*99998 - 99999*99997 = 99999`) + **`Counterfactual Trace Intervention`** (perturb a mid-trace `t_k` value and verify the final answer shifts accordingly) + **4 SSA/LSB-first edge-case buckets** (`Sign-Binding` negative registers `t1=-15; 10-t1`, `High Live-Range` `t1`→`t12`, `Asymmetric Alignment` `6d±1d` crossing `10^k`, `Leading-Zero Ghosting` `54328-54321`) + **`RMSNorm` boundary stability check** on recurrent loops in `MathIQ-Bench` + end-to-end `Translator LLM → MathMind` (`GSM8K`/`SVAMP`/`FaithEval`, reported separately with **Error Attribution**: `TRANSLATION_ERR` vs `CORE_ERR`, **AST/n-gram decontamination**, **edge-case batch quotas**, **end-to-end CPU wall-clock latency**, and optional logged `SymPy` fallback for high-entropy production queries).
+  - *Post-MVP Ablation Checklist (1 feature at a time on separate `dev` / sealed `test`, 2 seeds; keep only if gain > noise):* `Position Coupling`, `Deep Supervision`, `Paren-Depth`, `Diff Attention`, `ResFormer`/Gated Attn, `ACT`, `MTP`, `HRM (4L×4–6)`, `Latent CoT`, `<check>/<retry>/<pause>`, `Self-PRM + Quantile/CRC`, `Entropy Spikes`, `FaithRL`/`PROGRS`/`RLCM`/`MDL`, `Rewrite-before-compute` / multi-strategy SFT, extended domains beyond int/`r<d→0`/linear/gcd.
 - **Expanded Math Domains (all rule-driven & `SymPy`/stdlib-verifiable):**
   - Exact integer arithmetic (`+ - * /`, deep nesting, large digits/ops)
   - Number theory: `gcd` / `lcm` (Euclid), prime factorization, primality/divisibility tests, modular arithmetic (`a mod m`, `a^b mod m`), factorials, `C(n,k)` / `P(n,k)`
@@ -286,3 +328,31 @@ All JSON reports: `runs/iq_v2_rl.json`, `runs/iq_v3_rl.json`, `runs/iq_v4_sft.js
   - 5-split comparison (`n=40/split, seed=1234`, `runs/compare_v5_soup_sc8.json`): greedy **`91.0%`**, **pure zero-verifier `pureSC@8` `91.5%`** (`id=100.0%`, `ood_digits=90.0%`, `ood_ops=95.0%`, `ood_both=82.5%`, `ood_long=90.0%`), `BoK8+SC` **`92.5%`**, `pass@8` **`93.5%`** (vs `DeepSeek-R1-1.5B` `62.5%`).
   - 7-split unseen OOD stress suite @ `2048` (`n=50/split, seed=2026`, `runs/iq_soup_v5_bok8_sc_2048.json`): greedy `44.0%` all-7 / `57.2%` base-5 → **`BoK8+SC` `46.9%` all-7 / `60.8%` base-5** (`EM=36.0%` base-5), **`pass@8` `50.0%` all-7 / `66.4%` base-5**.
 - **Publication Docs:** Updated `README.md` (GitHub) and created `MODEL_CARD.md` (Hugging Face Hub YAML frontmatter + full tables + PyTorch/ONNX snippets). Ready to publish `MathMind-8M-v1` and start `MathMind v1.5`.
+
+
+---
+
+## Lessons Learned & Post-v1.5 Retrospective (как сделать `<=8M` ещё сильнее с нуля)
+1. **MTP (`--use-mtp`) с шага 0**: даёт `+10 п.п.` на `edge350` (`leading_zero_ghosting 42% -> 94–98%`), а на инференсе 2 ключа `mtp_*` просто отбрасываются (`0` лишних параметров).
+2. **Полное покрытие ловушек сразу в SFT + `PLRCurriculum`**: включить с шага 0 `high_live_range`, `carry_domino`, `cancellation_invariants`, `-a^b` vs `(-a)^b`, 6+ уровней скобок, 6–9-значные умножения/деления с нулями (`100020003/3`, `100001*100001`), композиции функций (`sqrt(a)+sqrt(b)*sqrt(c)`, `abs(-abs(...))`), дробные корни `eq/solve`, большие `mod`/`gcd`/`sqrt`, цепочки на 18–20 операций.
+3. **Только Same-Basin Soup (SWA / чекпоинты одной траектории)** — разные случайные инициализации (seed 42 + seed 1337) несовместимы по линейной связности мод (`0%`), а Same-Basin Soup (`0.65/0.35`) вывел `v1_5split` на `99.50%` (`#1`) и `edge350` на `98.40%`.
+4. **Без «слепого» GRPO по лёгким батчам**: при `avg_r > 0.9` GRPO разрушает OOD (`96.8% -> 85.6%`); применять RL/RFT строго на отфильтрованном фронте сложности (`acc 20–70%`) + `PLR`.
+5. **QAT INT8 только с EMA и `lr <= 3e-5`** (без EMA просаживает `v1` с `99%` до `95.5%`; динамический ONNX INT8 на чистом FP32-чемпионе уже дал `top1_match=100%`, `7.4 MB`).
+6. **Словарь с запасом (`<unused_0..15>` + `Wave 5`: `lcm`, `comb`, `diff`, `@`)**: чтобы добавлять домены без переобучения эмбеддингов с нуля.
+7. **Для `ACT` early-exit**: обучать с Deep Supervision по циклам `3..5` (без этого `loops 1..3 = 0%`, `loop 4 = 11–13%`, все 5 циклов обязательны).
+8. **Инференс-резерв**: `Translator` (`SC@4`) + `MathMind-8M-v1.5` (`Self-PRM + CRC`, обученный на `7-split IQ` с достаточным числом ошибок).
+
+---
+
+## Final Release Assembly (`MathMind-7M-v1.5` + `Translator v3`, 2027-01-02)
+- **Table 1 (`runs/bench_v15_super_polished_full.json`, `7.17M` / `7.40 MB` INT8 ONNX):** `v1_5split 99.0%`, `MathIQ-225 96.44%` (`inv3 96%`), `w2_300 95.0%`, `edge350 87.6%`, `stage_b100 92.5%`, `Counterfactual 100.0% (50/50)`.
+- **Table 2 (Kaggle `T4×2`, `runs/kaggle_bench_out/bench_all_competitors.json`, 17/17 + local `runs/table2_mathmind_local.json`):**
+  - `MathMind-7M-v1.5`: **`fractions_exact 33/50 (66.0%)` `#1`** (vs `Nemotron-Reas-1.5B 12/50`, `DeepScaleR/VibeThinker 4/50`, `Qwen3-0.6B/1.7B 3/50`, `DeepSeek-R1/SmolLM3 1/50`, `Qwen2.5-Math/AceMath 0/50`), **`ssa_multistep 50/50 (100.0%)`**, raw `83/300` (`83/100` supported).
+  - Full Kaggle range: `Ant-5M/10M 0/300`, `Supra-50M 2/300`, `SmolLM2-135M 11/300`, `SmolLM2-360M 13/300`, `Qwen2.5-0.5B 171/300`, `Qwen2.5-1.5B 188/300`, `Qwen3-1.7B 198/300`, `Nemotron-Reas-1.5B 214/300`, `VibeThinker-1.5B 215/300`, `Qwen3-0.6B 233/300`, `SmolLM3-3B 239/300`, `DeepSeek-R1-1.5B 240/300`, `DeepScaleR-1.5B 244/300`, `AceMath-1.5B 245/300`, `Qwen2.5-Math-1.5B 247/300`, `IR v0.1 Oracle 300/300`. (`Arithmetic-SLM-32M`: `tie_weights` API error.)
+- **Table 3A (Colab `T4`, `runs/table3a_competitors_colab.json`, 10/10 complete):**
+  - **`Translator v3 + MathMind-7M-v1.5` = `#1` on `MGSM-RU` (`67.2%` Hybrid / `70.8%` Translator)** vs `AceMath-1.5B 60.4%`, `Qwen3-0.6B 51.2%`, `Qwen2.5-1.5B 50.4%`, `DeepSeek-R1-1.5B 49.2%`, `DeepScaleR-1.5B 46.8%`, `Qwen3-1.7B 45.2%`, `Nemotron-Reas-1.5B 28.0%`, `Qwen2.5-Math-1.5B 22.8%`, `Qwen2.5-0.5B 20.0%`, `SmolLM2-360M 1.2%`.
+  - E2E (`sc=4`): `GSM8K dev 72.67%` (`EN 81.3 / RU 64.0`), `SVAMP 85.33%` (`100.0%` core), `sealed 62.0%` (`EN 65.0 / RU 59.0`).
+- **Table 3B (Kaggle `T4×2` fixed budget `1536t` reasoning / `1024t` instruct + `runs/bench_competitor_suite_v3_fixed.json`):**
+  - 8/9 competitors complete (`SmolLM3-3B` hit 12h cap after `amc_2023`). Added separate reference table of official author-reported scores (`DeepSeek-R1-1.5B`, `DeepScaleR-1.5B`, `Nemotron-Reas-1.5B`, `VibeThinker-1.5B`) with explicit free-tier compute/budget disclosure.
+- **Speed & Vocab Trim:** CPU INT8 `t=2` (`v1 149.0 tok/s`, `v1.5 111.2 tok/s`), GGUF `Q4_K_M` CUDA (`2,060.5 t/s` prompt / `146.7 t/s` gen), `Vocab Trim` (`151,936 -> 18,048`, `-523.0 MB` BF16 saved; RU `max_logit_diff=0.0`, EN `" clips"` caveat).
+- **Docs updated:** `README.md`, `MODEL_CARD.md`, `PROGRESS.md` ready for HF / GitHub release.

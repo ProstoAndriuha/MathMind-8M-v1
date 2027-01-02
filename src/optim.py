@@ -12,7 +12,8 @@ def zeropower_via_newtonschulz5(g: torch.Tensor, steps: int = 5) -> torch.Tensor
     """Compute approximate orthogonal factor of 2D matrix G using quintic Newton-Schulz."""
     assert g.ndim == 2
     a, b, c = 3.4445, -4.7750, 2.0315
-    x = g.bfloat16()
+    use_bf16 = g.is_cuda and torch.cuda.get_device_capability(g.device)[0] >= 8
+    x = g.bfloat16() if use_bf16 else g.float()
     transposed = g.shape[0] > g.shape[1]
     if transposed:
         x = x.T
@@ -102,6 +103,14 @@ class HybridOptimizer:
         for opt in self.optimizers:
             opt.step()
 
+    def scaler_unscale(self, scaler: torch.amp.GradScaler) -> None:
+        for opt in self.optimizers:
+            scaler.unscale_(opt)
+
+    def scaler_step(self, scaler: torch.amp.GradScaler) -> None:
+        for opt in self.optimizers:
+            scaler.step(opt)
+
     def set_lr_scale(self, scale: float, base_lrs: list[float]) -> None:
         idx = 0
         for opt in self.optimizers:
@@ -160,7 +169,7 @@ def build_optimizer(
             if not p.requires_grad or id(p) in seen_ids:
                 continue
             seen_ids.add(id(p))
-            is_emb_or_head = ("tok_emb" in name) or ("abacus_emb" in name) or ("lm_head" in name)
+            is_emb_or_head = ("_emb" in name) or ("lm_head" in name)
             if p.ndim == 2 and not is_emb_or_head:
                 muon_params.append(p)
             elif p.ndim >= 2:

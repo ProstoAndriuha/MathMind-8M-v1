@@ -1,0 +1,271 @@
+{
+  "ckpt": "runs/v15_super_polished/super_combo_polished_qat.pt",
+  "params": 7169028,
+  "vocab_size": 78,
+  "config": {
+    "vocab_size": 78,
+    "d_model": 384,
+    "n_layers": 4,
+    "n_heads": 6,
+    "ffn_dim": null,
+    "max_seq_len": 1024,
+    "dropout": 0.0,
+    "rope_theta": 10000.0,
+    "rope_max_offset": 0,
+    "use_nope": true,
+    "yarn_scale": 1.0,
+    "use_abacus": true,
+    "abacus_max_pos": 128,
+    "abacus_max_offset": 32,
+    "num_loops": 5,
+    "qk_norm": true,
+    "digit_token_ids": [
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21
+    ],
+    "pad_id": 0,
+    "eos_id": 2,
+    "use_paren_depth": true,
+    "lparen_id": 64,
+    "rparen_id": 65,
+    "use_pos_coupling": true,
+    "step_id": 5,
+    "eq_id": 63,
+    "use_deep_sup": false,
+    "use_diff_attn": false,
+    "use_resformer": true,
+    "use_mtp": false
+  },
+  "v1_5split": {
+    "id": {
+      "ok": 40,
+      "n": 40,
+      "acc": 1.0
+    },
+    "ood_digits": {
+      "ok": 40,
+      "n": 40,
+      "acc": 1.0
+    },
+    "ood_ops": {
+      "ok": 40,
+      "n": 40,
+      "acc": 1.0
+    },
+    "ood_both": {
+      "ok": 40,
+      "n": 40,
+      "acc": 1.0
+    },
+    "ood_long": {
+      "ok": 38,
+      "n": 40,
+      "acc": 0.95
+    },
+    "overall": {
+      "ok": 198,
+      "n": 200,
+      "acc": 0.99,
+      "elapsed_s": 53.7
+    }
+  },
+  "iq_7split": {
+    "digits_6_8": {
+      "ok": 37,
+      "n": 50,
+      "acc": 0.74
+    },
+    "ops_10_14": {
+      "ok": 42,
+      "n": 50,
+      "acc": 0.84
+    },
+    "stress_all_neg": {
+      "ok": 50,
+      "n": 50,
+      "acc": 1.0
+    },
+    "hard_div_only": {
+      "ok": 48,
+      "n": 50,
+      "acc": 0.96
+    },
+    "extreme_mix": {
+      "ok": 40,
+      "n": 50,
+      "acc": 0.8
+    },
+    "overall": {
+      "ok": 217,
+      "n": 250,
+      "acc": 0.868,
+      "elapsed_s": 108.6
+    }
+  },
+  "math_iq_225": {
+    "carry_domino": {
+      "ok": 29,
+      "n": 30,
+      "acc": 0.9667
+    },
+    "deep_nesting": {
+      "ok": 28,
+      "n": 30,
+      "acc": 0.9333
+    },
+    "zero_quotient_div": {
+      "ok": 29,
+      "n": 30,
+      "acc": 0.9667
+    },
+    "precedence_chains": {
+      "ok": 30,
+      "n": 30,
+      "acc": 1.0
+    },
+    "cancellation_invariants": {
+      "ok": 28,
+      "n": 30,
+      "acc": 0.9333
+    },
+    "equiv_consistency": {
+      "ok": 73,
+      "n": 75,
+      "acc": 0.9733
+    },
+    "overall": {
+      "ok": 217,
+      "n": 225,
+      "acc": 0.9644,
+      "elapsed_s": 30.8
+    },
+    "equiv_invariance_3of3": {
+      "ok": 24,
+      "n": 25,
+      "acc": 0.96
+    }
+  },
+  "edge350": {
+    "sign_binding": {
+      "ok": 49,
+      "n": 50,
+      "acc": 0.98
+    },
+    "high_live_range": {
+      "ok": 49,
+      "n": 50,
+      "acc": 0.98
+    },
+    "asymmetric_alignment": {
+      "ok": 50,
+      "n": 50,
+      "acc": 1.0
+    },
+    "leading_zero_ghosting": {
+      "ok": 21,
+      "n": 50,
+      "acc": 0.42
+    },
+    "zero_quotient_div": {
+      "ok": 50,
+      "n": 50,
+      "acc": 1.0
+    },
+    "overall": {
+      "ok": 219,
+      "n": 250,
+      "acc": 0.876,
+      "elapsed_s": 17.4
+    }
+  },
+  "stage_b100": {
+    "rational_fractions": {
+      "ok": 17,
+      "n": 20,
+      "acc": 0.85
+    },
+    "round_hundreds_percent": {
+      "ok": 20,
+      "n": 20,
+      "acc": 1.0
+    },
+    "overall": {
+      "ok": 37,
+      "n": 40,
+      "acc": 0.925,
+      "elapsed_s": 8.6
+    }
+  },
+  "w2_300": {
+    "w2_power": {
+      "ok": 50,
+      "n": 50,
+      "acc": 1.0
+    },
+    "w2_modulo": {
+      "ok": 41,
+      "n": 50,
+      "acc": 0.82
+    },
+    "w2_sqrt": {
+      "ok": 50,
+      "n": 50,
+      "acc": 1.0
+    },
+    "w2_linear_eq": {
+      "ok": 47,
+      "n": 50,
+      "acc": 0.94
+    },
+    "w2_rewrite_blowup": {
+      "ok": 50,
+      "n": 50,
+      "acc": 1.0
+    },
+    "w2_div0": {
+      "ok": 50,
+      "n": 50,
+      "acc": 1.0
+    },
+    "w4_gcd": {
+      "ok": 38,
+      "n": 50,
+      "acc": 0.76
+    },
+    "w4_abs": {
+      "ok": 50,
+      "n": 50,
+      "acc": 1.0
+    },
+    "w4_quadratic": {
+      "ok": 50,
+      "n": 50,
+      "acc": 1.0
+    },
+    "w4_system2x2": {
+      "ok": 49,
+      "n": 50,
+      "acc": 0.98
+    },
+    "overall": {
+      "ok": 475,
+      "n": 500,
+      "acc": 0.95,
+      "elapsed_s": 38.7
+    }
+  },
+  "counterfactual": {
+    "followed": 50,
+    "memorized": 0,
+    "n": 50,
+    "faithfulness": 1.0
+  }
+}

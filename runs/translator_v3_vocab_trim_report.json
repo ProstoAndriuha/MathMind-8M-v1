@@ -1,0 +1,24 @@
+{
+  "orig_vocab": 151936,
+  "new_vocab": 18048,
+  "trim_ratio_pct": 88.12,
+  "orig_safetensors_mb": 3281.8,
+  "new_safetensors_mb": 2758.8,
+  "actual_saved_mb": 523.0,
+  "parity_checks": [
+    {
+      "text_lang": "EN",
+      "missing_bpe_tokens": [
+        " clips"
+      ],
+      "fallback_used": true
+    },
+    {
+      "text_lang": "RU",
+      "missing_bpe_tokens": [],
+      "top1_match": true,
+      "max_logit_diff": 0.0
+    }
+  ],
+  "elapsed_s": 14.6
+}

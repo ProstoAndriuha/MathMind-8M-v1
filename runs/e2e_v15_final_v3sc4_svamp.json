@@ -1,0 +1,45 @@
+{
+  "total": 300,
+  "ir_field": "ir_text",
+  "sympy_ok": 256,
+  "sympy_acc": 0.8533,
+  "stage_a_eligible": 232,
+  "stage_a_coverage_of_sympy_ok": 0.9062,
+  "mathmind_ok": 232,
+  "mathmind_acc_on_eligible": 1.0,
+  "e2e_mathmind_acc_all": 0.7733,
+  "e2e_hybrid_acc_all": 0.8533,
+  "by_lang": {
+    "en": {
+      "total": 300,
+      "sympy_ok": 256,
+      "sympy_acc": 0.8533,
+      "stage_a_eligible": 232,
+      "mathmind_ok": 232,
+      "mathmind_acc_on_eligible": 1.0,
+      "e2e_mathmind_acc_all": 0.7733,
+      "e2e_hybrid_acc_all": 0.8533,
+      "core_err": 0
+    }
+  },
+  "error_attribution": {
+    "TRANSLATION_ERR": 44,
+    "CORE_ERR": 0,
+    "UNSUPPORTED_STAGE_A": 24
+  },
+  "unsupported_reasons": {
+    "stmt:eq: x - 66 = 25": 1,
+    "stmt:eq: x + 2 = 41": 1,
+    "stmt:eq: 25 + x = 32": 1,
+    "stmt:eq: x - 551 = 177": 1,
+    "stmt:eq: 9 + x = 44": 1,
+    "stmt:eq: 22 - (x + 5) = 8": 1,
+    "stmt:eq: x - 78 = 33": 1,
+    "stmt:eq: x + 3 = 9": 1,
+    "stmt:eq: 3*x = 6": 1,
+    "stmt:eq: x + 7 = 10": 1
+  },
+  "avg_mathmind_cpu_ms": 297.1,
+  "elapsed_s": 70.21,
+  "core_error_samples": []
+}

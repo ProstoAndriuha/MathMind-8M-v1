@@ -43,6 +43,17 @@ class ModelConfig:
     digit_token_ids: tuple[int, ...] = tuple(range(7, 17))
     pad_id: int = 0
     eos_id: int = 2
+    # v1.5 architectural ablation flags (all False by default for full backward compatibility)
+    use_paren_depth: bool = False
+    lparen_id: int = 64
+    rparen_id: int = 65
+    use_pos_coupling: bool = False
+    step_id: int = 5
+    eq_id: int = 63
+    use_deep_sup: bool = False
+    use_diff_attn: bool = False
+    use_resformer: bool = False
+    use_mtp: bool = False
 
     def resolved_ffn_dim(self) -> int:
         if self.ffn_dim is not None:
@@ -160,10 +171,18 @@ class CausalSelfAttention(nn.Module):
         self.head_dim = cfg.d_model // cfg.n_heads
         self.dropout = cfg.dropout
         self.use_nope = cfg.use_nope
+        self.use_diff_attn = cfg.use_diff_attn
+        self.use_resformer = cfg.use_resformer
         self.qkv = nn.Linear(cfg.d_model, 3 * cfg.d_model, bias=False)
         self.out_proj = nn.Linear(cfg.d_model, cfg.d_model, bias=False)
         self.q_norm = RMSNorm(self.head_dim) if cfg.qk_norm else nn.Identity()
         self.k_norm = RMSNorm(self.head_dim) if cfg.qk_norm else nn.Identity()
+        if self.use_diff_attn:
+            assert self.n_heads % 2 == 0, "use_diff_attn requires even n_heads"
+            self.diff_lambda_param = nn.Parameter(torch.full((self.n_heads // 2,), -0.5))
+            self.diff_norm = RMSNorm(2 * self.head_dim)
+        if self.use_resformer:
+            self.v_res_alpha = nn.Parameter(torch.tensor(-2.2))
 
     def forward(
         self,
@@ -172,13 +191,19 @@ class CausalSelfAttention(nn.Module):
         sin: torch.Tensor,
         attn_mask: torch.Tensor | None = None,
         kv_cache: tuple[torch.Tensor, torch.Tensor] | None = None,
-    ) -> tuple[torch.Tensor, tuple[torch.Tensor, torch.Tensor]]:
+        v_first: torch.Tensor | None = None,
+    ) -> tuple[torch.Tensor, tuple[torch.Tensor, torch.Tensor], torch.Tensor]:
         bsz, seq_len, d_model = x.shape
         qkv = self.qkv(x).view(bsz, seq_len, 3, self.n_heads, self.head_dim)
         q, k, v = qkv.unbind(dim=2)
         q = self.q_norm(q).transpose(1, 2)  # [B, H, T, D]
         k = self.k_norm(k).transpose(1, 2)
         v = v.transpose(1, 2)
+        v_raw = v
+
+        if self.use_resformer and v_first is not None:
+            alpha = torch.sigmoid(self.v_res_alpha).type_as(v)
+            v = (1.0 - alpha) * v + alpha * v_first
 
         if not self.use_nope:
             q = apply_rope(q, cos, sin)
@@ -192,16 +217,31 @@ class CausalSelfAttention(nn.Module):
 
         use_causal = kv_cache is None and attn_mask is None
         drop_p = self.dropout if self.training else 0.0
-        out = F.scaled_dot_product_attention(
-            q,
-            k,
-            v,
-            attn_mask=attn_mask,
-            dropout_p=drop_p,
-            is_causal=use_causal,
-        )
-        out = out.transpose(1, 2).contiguous().view(bsz, seq_len, d_model)
-        return self.out_proj(out), new_cache
+        if self.use_diff_attn:
+            h2 = self.n_heads // 2
+            q1, q2 = q[:, :h2], q[:, h2:]
+            k1, k2 = k[:, :h2], k[:, h2:]
+            v1, v2 = v[:, :h2], v[:, h2:]
+            o1a = F.scaled_dot_product_attention(q1, k1, v1, attn_mask=attn_mask, dropout_p=drop_p, is_causal=use_causal)
+            o1b = F.scaled_dot_product_attention(q1, k1, v2, attn_mask=attn_mask, dropout_p=drop_p, is_causal=use_causal)
+            o2a = F.scaled_dot_product_attention(q2, k2, v1, attn_mask=attn_mask, dropout_p=drop_p, is_causal=use_causal)
+            o2b = F.scaled_dot_product_attention(q2, k2, v2, attn_mask=attn_mask, dropout_p=drop_p, is_causal=use_causal)
+            o1 = torch.cat([o1a, o1b], dim=-1)  # [B, H/2, T, 2D]
+            o2 = torch.cat([o2a, o2b], dim=-1)
+            lam = torch.sigmoid(self.diff_lambda_param).view(1, h2, 1, 1).type_as(o1)
+            diff_out = self.diff_norm(o1 - lam * o2)
+            out = diff_out.transpose(1, 2).contiguous().view(bsz, seq_len, d_model)
+        else:
+            out = F.scaled_dot_product_attention(
+                q,
+                k,
+                v,
+                attn_mask=attn_mask,
+                dropout_p=drop_p,
+                is_causal=use_causal,
+            )
+            out = out.transpose(1, 2).contiguous().view(bsz, seq_len, d_model)
+        return self.out_proj(out), new_cache, v_raw
 
     def forward_static(
         self,
@@ -275,11 +315,14 @@ class TransformerBlock(nn.Module):
         sin: torch.Tensor,
         attn_mask: torch.Tensor | None = None,
         kv_cache: tuple[torch.Tensor, torch.Tensor] | None = None,
-    ) -> tuple[torch.Tensor, tuple[torch.Tensor, torch.Tensor]]:
-        h, new_cache = self.attn(self.attn_norm(x), cos, sin, attn_mask=attn_mask, kv_cache=kv_cache)
+        v_first: torch.Tensor | None = None,
+    ) -> tuple[torch.Tensor, tuple[torch.Tensor, torch.Tensor], torch.Tensor]:
+        h, new_cache, v_raw = self.attn(
+            self.attn_norm(x), cos, sin, attn_mask=attn_mask, kv_cache=kv_cache, v_first=v_first
+        )
         x = x + self.drop(h)
         x = x + self.drop(self.mlp(self.mlp_norm(x)))
-        return x, new_cache
+        return x, new_cache, v_raw
 
     def forward_static(
         self,
@@ -317,6 +360,15 @@ class MathTransformer(nn.Module):
         else:
             self.abacus_emb = None
 
+        self.paren_emb = nn.Embedding(17, cfg.d_model, padding_idx=0) if cfg.use_paren_depth else None
+        self.role_emb = nn.Embedding(4, cfg.d_model, padding_idx=0) if cfg.use_pos_coupling else None
+        if cfg.use_mtp:
+            self.mtp_proj = nn.Linear(2 * cfg.d_model, cfg.d_model, bias=False)
+            self.mtp_norm = RMSNorm(cfg.d_model)
+        else:
+            self.mtp_proj = None
+            self.mtp_norm = None
+
         self.blocks = nn.ModuleList([TransformerBlock(cfg) for _ in range(cfg.n_layers)])
         self.final_norm = RMSNorm(cfg.d_model)
         self.lm_head = nn.Linear(cfg.d_model, cfg.vocab_size, bias=False)
@@ -349,6 +401,16 @@ class MathTransformer(nn.Module):
             nn.init.normal_(self.abacus_emb.weight, mean=0.0, std=0.02)
             with torch.no_grad():
                 self.abacus_emb.weight[0].zero_()
+        if self.paren_emb is not None:
+            nn.init.normal_(self.paren_emb.weight, mean=0.0, std=0.02)
+            with torch.no_grad():
+                self.paren_emb.weight[0].zero_()
+        if self.role_emb is not None:
+            nn.init.normal_(self.role_emb.weight, mean=0.0, std=0.02)
+            with torch.no_grad():
+                self.role_emb.weight[0].zero_()
+        self._gen_paren_depth: torch.Tensor | None = None
+        self._gen_role_state: torch.Tensor | None = None
 
         self._compile_decode_mode: str | None = None
         self._use_cuda_graph: bool = False
@@ -549,18 +611,15 @@ class MathTransformer(nn.Module):
             self.rope_sin = sin
         return self.rope_cos, self.rope_sin
 
-    def forward(
+    def _embed_inputs(
         self,
         input_ids: torch.Tensor,
         *,
         start_pos: int = 0,
-        kv_caches: list[tuple[torch.Tensor, torch.Tensor]] | None = None,
         abacus_prev_run: torch.Tensor | None = None,
         abacus_offsets: torch.Tensor | None = None,
-        attn_mask: torch.Tensor | None = None,
-        num_loops: int | None = None,
         use_cache: bool = False,
-    ) -> tuple[torch.Tensor, list[tuple[torch.Tensor, torch.Tensor]] | None, torch.Tensor | None]:
+    ) -> tuple[torch.Tensor, torch.Tensor | None]:
         bsz, seq_len = input_ids.shape
         x = self.tok_emb(input_ids)
 
@@ -577,6 +636,57 @@ class MathTransformer(nn.Module):
             )
             x = x + self.abacus_emb(ab_pos)
 
+        if self.paren_emb is not None:
+            delta = (input_ids == self.cfg.lparen_id).to(torch.long) - (input_ids == self.cfg.rparen_id).to(torch.long)
+            if use_cache and start_pos > 0 and self._gen_paren_depth is not None:
+                depth = (self._gen_paren_depth.unsqueeze(1) + torch.cumsum(delta, dim=1)).clamp(min=0, max=16)
+            else:
+                depth = torch.cumsum(delta, dim=1).clamp(min=0, max=16)
+            if use_cache:
+                self._gen_paren_depth = depth[:, -1]
+            x = x + self.paren_emb(depth)
+
+        if self.role_emb is not None:
+            # Cross-Operand Position Coupling role within each <step>: 0=outside, 1=LHS/op1, 2=after 1st '=', 3=after 2nd '='
+            is_step = input_ids == self.cfg.step_id
+            is_eq = input_ids == self.cfg.eq_id
+            if use_cache and start_pos > 0 and self._gen_role_state is not None and seq_len == 1:
+                cur = self._gen_role_state
+                cur = torch.where(is_step.squeeze(1), torch.ones_like(cur), cur)
+                cur = torch.where(is_eq.squeeze(1), (cur + 1).clamp(max=3), cur)
+                role = cur.unsqueeze(1)
+            else:
+                eq_cs = torch.cumsum(is_eq.to(torch.long), dim=1)
+                step_eq_base = torch.where(is_step, eq_cs, torch.zeros_like(eq_cs)).cummax(dim=1).values
+                seen_step = is_step.cummax(dim=1).values
+                role = torch.where(seen_step, (1 + (eq_cs - step_eq_base)).clamp(min=1, max=3), torch.zeros_like(eq_cs))
+            if use_cache:
+                self._gen_role_state = role[:, -1]
+            x = x + self.role_emb(role)
+
+        return x, next_abacus_run
+
+    def forward(
+        self,
+        input_ids: torch.Tensor,
+        *,
+        start_pos: int = 0,
+        kv_caches: list[tuple[torch.Tensor, torch.Tensor]] | None = None,
+        abacus_prev_run: torch.Tensor | None = None,
+        abacus_offsets: torch.Tensor | None = None,
+        attn_mask: torch.Tensor | None = None,
+        num_loops: int | None = None,
+        use_cache: bool = False,
+    ) -> tuple[torch.Tensor, list[tuple[torch.Tensor, torch.Tensor]] | None, torch.Tensor | None]:
+        bsz, seq_len = input_ids.shape
+        x, next_abacus_run = self._embed_inputs(
+            input_ids,
+            start_pos=start_pos,
+            abacus_prev_run=abacus_prev_run,
+            abacus_offsets=abacus_offsets,
+            use_cache=use_cache,
+        )
+
         if self.training and self.cfg.rope_max_offset > 0 and start_pos == 0 and kv_caches is None:
             cos_all, sin_all = self._ensure_rope(self.cfg.rope_max_offset + seq_len, input_ids.device)
             off = torch.randint(0, self.cfg.rope_max_offset + 1, (), device=input_ids.device)
@@ -591,16 +701,104 @@ class MathTransformer(nn.Module):
         loops = self.cfg.num_loops if num_loops is None else num_loops
         new_caches: list[tuple[torch.Tensor, torch.Tensor]] | None = [] if use_cache else None
         cache_idx = 0
+        v_first: torch.Tensor | None = None
         for _ in range(loops):
             for block in self.blocks:
                 layer_cache = kv_caches[cache_idx] if kv_caches is not None else None
-                x, nc = block(x, cos, sin, attn_mask=attn_mask, kv_cache=layer_cache)
+                x, nc, v_raw = block(x, cos, sin, attn_mask=attn_mask, kv_cache=layer_cache, v_first=v_first)
+                if v_first is None and self.cfg.use_resformer:
+                    v_first = v_raw
                 if new_caches is not None:
                     new_caches.append(nc)
                 cache_idx += 1
 
         logits = self.lm_head(self.final_norm(x))
         return logits, new_caches, next_abacus_run
+
+    def compute_loss(
+        self,
+        input_ids: torch.Tensor,
+        targets: torch.Tensor,
+        *,
+        num_loops: int | None = None,
+        grad_checkpoint: bool = False,
+        loss_weights: torch.Tensor | None = None,
+    ) -> torch.Tensor:
+        """Training forward with optional Deep Supervision (all loops) and Multi-Token Prediction (t+2)."""
+        bsz, seq_len = input_ids.shape
+        x, _ = self._embed_inputs(input_ids, start_pos=0, use_cache=False)
+
+        if self.training and self.cfg.rope_max_offset > 0:
+            cos_all, sin_all = self._ensure_rope(self.cfg.rope_max_offset + seq_len, input_ids.device)
+            off = torch.randint(0, self.cfg.rope_max_offset + 1, (), device=input_ids.device)
+            pos_idx = off + torch.arange(seq_len, device=input_ids.device)
+            cos = cos_all.index_select(0, pos_idx)
+            sin = sin_all.index_select(0, pos_idx)
+        else:
+            cos_all, sin_all = self._ensure_rope(seq_len, input_ids.device)
+            cos = cos_all[:seq_len]
+            sin = sin_all[:seq_len]
+
+        loops = self.cfg.num_loops if num_loops is None else num_loops
+        v_first: torch.Tensor | None = None
+        aux_losses: list[torch.Tensor] = []
+        for lp_idx in range(loops):
+            for block in self.blocks:
+                if grad_checkpoint and self.training:
+                    def _blk_fn(
+                        h_in: torch.Tensor,
+                        c_in: torch.Tensor,
+                        s_in: torch.Tensor,
+                        vf_in: torch.Tensor | None,
+                        _b: TransformerBlock = block,
+                    ) -> tuple[torch.Tensor, torch.Tensor]:
+                        out_h, _, out_v = _b(h_in, c_in, s_in, v_first=vf_in)
+                        return out_h, out_v
+
+                    x, v_raw = torch.utils.checkpoint.checkpoint(
+                        _blk_fn, x, cos, sin, v_first, use_reentrant=False
+                    )
+                else:
+                    x, _, v_raw = block(x, cos, sin, v_first=v_first)
+                if v_first is None and self.cfg.use_resformer:
+                    v_first = v_raw
+            if self.cfg.use_deep_sup and lp_idx < loops - 1:
+                lp_logits = self.lm_head(self.final_norm(x))
+                aux_losses.append(
+                    F.cross_entropy(lp_logits.view(-1, lp_logits.size(-1)), targets.view(-1), ignore_index=-100)
+                )
+
+        h_final = self.final_norm(x)
+        logits = self.lm_head(h_final)
+        logits_f = logits.float()
+        if loss_weights is not None:
+            per_tok = F.cross_entropy(
+                logits_f.view(-1, logits_f.size(-1)),
+                targets.view(-1),
+                ignore_index=-100,
+                reduction="none",
+            )
+            w_flat = loss_weights.view(-1).to(per_tok.dtype)
+            valid = (targets.view(-1) != -100).to(per_tok.dtype)
+            main_loss = (per_tok * w_flat * valid).sum() / (w_flat * valid).sum().clamp(min=1.0)
+        else:
+            main_loss = F.cross_entropy(logits_f.view(-1, logits_f.size(-1)), targets.view(-1), ignore_index=-100)
+        if aux_losses:
+            loss = 0.7 * main_loss + 0.3 * (sum(aux_losses) / len(aux_losses))
+        else:
+            loss = main_loss
+
+        if self.cfg.use_mtp and self.mtp_proj is not None and self.mtp_norm is not None and seq_len > 1:
+            next_tok_emb = self.tok_emb(input_ids[:, 1:])
+            mtp_h = self.mtp_norm(self.mtp_proj(torch.cat([h_final[:, :-1], next_tok_emb], dim=-1)))
+            mtp_logits = self.lm_head(mtp_h).float()
+            mtp_loss = F.cross_entropy(
+                mtp_logits.reshape(-1, mtp_logits.size(-1)),
+                targets[:, 1:].reshape(-1),
+                ignore_index=-100,
+            )
+            loss = loss + 0.3 * mtp_loss
+        return loss
 
     @torch.no_grad()
     def generate(
@@ -681,6 +879,14 @@ class MathTransformer(nn.Module):
         # Never mix inductor CUDAGraphTrees with manual CUDAGraph capture.
         if cg_enabled and compile_mode == "reduce-overhead":
             compile_mode = "default"
+
+        if (
+            self.cfg.use_paren_depth
+            or self.cfg.use_pos_coupling
+            or self.cfg.use_diff_attn
+            or self.cfg.use_resformer
+        ):
+            use_static_cache = False
 
         if not use_static_cache:
             # Legacy dynamic-cat path kept for ablation / debugging.
